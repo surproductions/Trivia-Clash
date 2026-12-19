@@ -18,6 +18,7 @@ A fast, original trivia party game for iPhone. Every question has a strict **10-
 - **Scoring**: 1,000 for a correct answer, up to +250 for speed, +50 per answer in a streak (max +200), and an optional ×2 final question. Details in [docs/SCORING.md](docs/SCORING.md).
 - **Lobby**: room code, QR code (`triviaclash://join?code=…`), share sheet, ready-up, host controls, team picker with anti-stacking, host hand-over, kick.
 - **Results**: per-question reveal with explanation and source, live standings, final podium, accuracy, fastest answer, best streak, team contributions, rematch.
+- **Themes**: Classic (navy and electric lime), Colorful (a colour for every mode, category and answer letter), Midnight and Sand, each in light and dark (Settings → Theme). Right/wrong colours are the same in every theme. Colours live in `ios/TriviaClash/Design/Theme.swift` (`Look`, `Palette`).
 - **Polish**: dark and light appearance, Dynamic Type, VoiceOver labels, Reduce Motion support, original sound effects and haptics (each can be turned off).
 - **Privacy**: guest identity only, no accounts, ads or tracking. All data stays on the device.
 
