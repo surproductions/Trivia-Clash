@@ -32,6 +32,7 @@ final class AppState: ObservableObject {
     private func applyPreferences() {
         SoundPlayer.shared.enabled = preferences.soundOn
         Haptics.enabled = preferences.hapticsOn
+        if LookWatch.shared.look != preferences.look { LookWatch.shared.look = preferences.look }
     }
 
     func loadBank() {

@@ -25,6 +25,8 @@ struct GameContainerView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .transition(.opacity)
+            .animation(.easeInOut(duration: 0.25), value: session.view?.room.status)
 
             VStack(spacing: 8) {
                 if session.view != nil { ConnectionBanner(state: session.connection) }
@@ -35,6 +37,7 @@ struct GameContainerView: View {
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
                         .background(Capsule().fill(Theme.surfaceRaised))
+                        .transition(.move(edge: .top).combined(with: .opacity))
                         .onTapGesture { session.notice = nil }
                         .task(id: notice) {
                             try? await Task.sleep(nanoseconds: 3_500_000_000)
@@ -44,7 +47,7 @@ struct GameContainerView: View {
                 }
             }
             .padding(.top, 6)
-            .animation(.easeOut(duration: 0.2), value: session.notice)
+            .animation(.clash, value: session.notice)
         }
         .clashBackground()
         .onChange(of: session.view?.room.status) { old, new in
@@ -118,9 +121,9 @@ struct MatchHeader: View {
         HStack(spacing: 10) {
             Button { confirmLeave = true } label: {
                 Image(systemName: "xmark").font(.headline).frame(width: 40, height: 40)
-                    .background(Circle().fill(Theme.surface))
+                    .background(CardBackground(corner: 20))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .foregroundStyle(Theme.ink)
             .accessibilityLabel("Leave game")
             if let round = view.round {
@@ -131,6 +134,8 @@ struct MatchHeader: View {
             Spacer()
             if let me = view.members.first(where: { $0.id == view.me }) {
                 Text(Format.points(me.score)).font(.numeric(.headline)).foregroundStyle(Theme.voltInk)
+                    .contentTransition(.numericText(value: Double(me.score)))
+                    .animation(.clash, value: me.score)
                     .accessibilityLabel("Your score \(me.score)")
             }
         }

@@ -6,6 +6,7 @@ struct CountdownView: View {
     @ObservedObject var session: GameSession
     let view: PlayerView
     @State private var lastSecond = -1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 24) {
@@ -14,14 +15,28 @@ struct CountdownView: View {
             Text(view.room.matchNo > 1 ? "Rematch" : "Get ready")
                 .font(.display(.title2))
                 .foregroundStyle(Theme.inkMuted)
+                .riseIn(0)
             TimelineView(.periodic(from: .now, by: 0.1)) { context in
                 let remaining = session.remainingMs(until: view.room.phaseEndsAt, now: Monotonic.nowMs())
                 let seconds = max(1, Int((remaining + 999) / 1000))
-                Text("\(seconds)")
-                    .font(.system(size: 140, weight: .black, design: .rounded))
-                    .foregroundStyle(Theme.voltInk)
-                    .contentTransition(.numericText())
-                    .accessibilityLabel("Starting in \(seconds)")
+                ZStack {
+                    Circle()
+                        .fill(Theme.volt.opacity(0.12))
+                        .frame(width: 220, height: 220)
+                    Circle()
+                        .stroke(Theme.volt.opacity(0.35), lineWidth: 2)
+                        .frame(width: 220, height: 220)
+                    Text("\(seconds)")
+                        .font(.system(size: 140, weight: .black, design: .rounded))
+                        .foregroundStyle(Theme.voltInk)
+                        .id(seconds)
+                        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.asymmetric(
+                            insertion: .scale(scale: 1.8).combined(with: .opacity),
+                            removal: .scale(scale: 0.5).combined(with: .opacity)))
+                }
+                .animation(.spring(response: 0.45, dampingFraction: 0.6), value: seconds)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Starting in \(seconds)")
                     .onChange(of: seconds) { _, s in
                         if s != lastSecond { lastSecond = s; SoundPlayer.shared.play(.tick) }
                     }
@@ -69,12 +84,21 @@ struct QuestionView: View {
         VStack(spacing: 18) {
             MatchHeader(session: session, view: view)
             Spacer()
+            Image(systemName: round.category.symbol)
+                .font(.system(size: 34, weight: .bold))
+                .foregroundStyle(Theme.look.isColorful ? Color.white : Theme.onVolt)
+                .frame(width: 76, height: 76)
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.categoryFill(round.category)))
+                .shadow(color: Theme.categoryFill(round.category).opacity(0.4), radius: 16, y: 6)
+                .riseIn(0)
             Text("Question \(round.no)")
                 .font(.display(.largeTitle))
                 .foregroundStyle(Theme.ink)
-            Chip(text: round.category.title, symbol: round.category.symbol)
+                .riseIn(1)
+            Chip(text: round.category.title, symbol: round.category.symbol).riseIn(2)
             if round.multiplier > 1 {
                 Label("Double points", systemImage: "bolt.fill").font(.label(.headline)).foregroundStyle(Theme.voltInk)
+                    .riseIn(3)
             }
             Spacer()
             Spacer()
@@ -110,6 +134,7 @@ struct QuestionView: View {
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
+                    .riseIn(0)
 
                 VStack(spacing: 10) {
                     ForEach(Array(round.options.enumerated()), id: \.offset) { i, option in
@@ -117,15 +142,17 @@ struct QuestionView: View {
                             choose(i)
                         }
                         .disabled(session.pendingChoice != nil)
+                        .riseIn(i + 1)
                     }
                 }
                 Spacer(minLength: 0)
                 if session.pendingChoice != nil {
                     lockedBanner(round)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .padding(Theme.gutter)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: session.pendingChoice)
+            .animation(reduceMotion ? nil : .clash, value: session.pendingChoice)
     }
 
     private func state(for i: Int) -> AnswerState {
@@ -167,7 +194,7 @@ struct QuestionView: View {
         }
         .foregroundStyle(Theme.ink)
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).fill(Theme.surfaceRaised))
+        .background(CardBackground(fill: Theme.surfaceRaised))
         .accessibilityElement(children: .combine)
     }
 }
@@ -188,11 +215,13 @@ struct RevealScreen: View {
                         .font(.label(.title3))
                         .foregroundStyle(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
+                        .riseIn(1)
                     VStack(spacing: 8) {
                         ForEach(Array(round.options.enumerated()), id: \.offset) { i, option in
                             AnswerButton(index: i, text: option, state: state(for: i, reveal: reveal, round: round),
                                          count: view.room.mode == .solo ? nil : reveal.distribution[safe: i]) {}
                                 .allowsHitTesting(false)
+                                .riseIn(i + 2)
                         }
                     }
                     Panel {
@@ -205,9 +234,10 @@ struct RevealScreen: View {
                             }
                         }
                     }
+                    .riseIn(6)
                     if view.room.mode != .solo {
-                        SectionLabel(text: "Standings")
-                        Panel { MiniStandings(view: view) }
+                        SectionLabel(text: "Standings").riseIn(7)
+                        Panel { MiniStandings(view: view) }.riseIn(8)
                     }
                 }
                 Color.clear.frame(height: 80)
@@ -232,8 +262,9 @@ struct RevealScreen: View {
                     Text(my.correct ? "Correct!" : "Not quite")
                         .font(.display(.largeTitle))
                         .foregroundStyle(my.correct ? Theme.correct : Theme.wrong)
+                        .stamp()
                     Spacer()
-                    Text("+\(Format.points(my.points))").font(.numeric(.title)).foregroundStyle(Theme.ink)
+                    RollingPoints(target: my.points).font(.numeric(.title)).foregroundStyle(Theme.ink)
                 }
                 if my.correct {
                     HStack(spacing: 8) {
@@ -249,7 +280,7 @@ struct RevealScreen: View {
             .accessibilityElement(children: .combine)
         } else {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Time's up").font(.display(.largeTitle)).foregroundStyle(Theme.warning)
+                Text("Time's up").font(.display(.largeTitle)).foregroundStyle(Theme.warning).stamp()
                 Text("No answer this round — 0 points, and streaks reset.").font(.footnote).foregroundStyle(Theme.inkMuted)
             }
             .accessibilityElement(children: .combine)
@@ -289,6 +320,44 @@ extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
+/// "+1,240" that counts up from zero when it appears.
+struct RollingPoints: View {
+    let target: Int
+    @State private var shown = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Text("+\(Format.points(shown))")
+            .contentTransition(.numericText(value: Double(shown)))
+            .onAppear {
+                guard !reduceMotion else { shown = target; return }
+                withAnimation(.easeOut(duration: 0.9).delay(0.25)) { shown = target }
+            }
+            .onChange(of: target) { _, t in shown = t }
+            .accessibilityLabel("Plus \(target) points")
+    }
+}
+
+/// Lands a headline like a rubber stamp: big and faint, then down with a bounce.
+private struct Stamp: ViewModifier {
+    @State private var landed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(landed || reduceMotion ? 1 : 1.6, anchor: .leading)
+            .opacity(landed || reduceMotion ? 1 : 0)
+            .onAppear {
+                guard !landed, !reduceMotion else { return }
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.55)) { landed = true }
+            }
+    }
+}
+
+extension View {
+    func stamp() -> some View { modifier(Stamp()) }
+}
+
 // MARK: - Final results
 
 struct FinalResultsView: View {
@@ -305,11 +374,15 @@ struct FinalResultsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     headline
-                    if view.room.mode == .solo { soloSummary } else { podium }
-                    if let teams = view.teams { teamBreakdown(teams) }
+                    Group { if view.room.mode == .solo { soloSummary } else { podium } }.riseIn(1)
+                    if let teams = view.teams { teamBreakdown(teams).riseIn(2) }
                     if view.room.mode != .solo {
-                        SectionLabel(text: "Final standings")
-                        VStack(spacing: 8) { ForEach(view.members) { playerCard($0) } }
+                        SectionLabel(text: "Final standings").riseIn(3)
+                        VStack(spacing: 8) {
+                            ForEach(Array(view.members.enumerated()), id: \.element.id) { i, m in
+                                playerCard(m).riseIn(4 + min(i, 8))
+                            }
+                        }
                     }
                     Color.clear.frame(height: 120)
                 }
@@ -338,6 +411,7 @@ struct FinalResultsView: View {
             .foregroundStyle(Theme.voltInk)
             .minimumScaleFactor(0.5)
             .lineLimit(2)
+            .stamp()
             .accessibilityAddTraits(.isHeader)
             if view.room.mode == .solo, let best = app.stats.bestScores["\(view.room.totalRounds)"], let score = me?.score {
                 Text(score >= best ? "New personal best!" : "Personal best: \(Format.points(best))")
@@ -364,7 +438,7 @@ struct FinalResultsView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+        .background(CardBackground(corner: 14))
         .accessibilityElement(children: .combine)
     }
 
@@ -376,11 +450,7 @@ struct FinalResultsView: View {
                     AvatarBadge(avatar: m.avatar, size: n == 0 ? 56 : 44)
                     Text(m.name).font(.label(.footnote)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.7)
                     Text(Format.points(m.score)).font(.numeric(.footnote)).foregroundStyle(Theme.inkMuted)
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(m.rank == 1 ? Theme.volt : Theme.surfaceRaised)
-                        .frame(height: m.rank == 1 ? 90 : (m.rank == 2 ? 64 : 44))
-                        .overlay(Text(Format.ordinal(m.rank)).font(.display(.headline))
-                            .foregroundStyle(m.rank == 1 ? Theme.onVolt : Theme.ink))
+                    PodiumBar(rank: m.rank, delay: Double(top.count - n) * 0.18)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .combine)
@@ -436,7 +506,7 @@ struct FinalResultsView: View {
             Text(Format.points(m.score)).font(.numeric(.headline)).foregroundStyle(Theme.ink)
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+        .background(CardBackground(corner: 14))
         .accessibilityElement(children: .combine)
     }
 
@@ -456,5 +526,32 @@ struct FinalResultsView: View {
         .padding(.horizontal, Theme.gutter)
         .padding(.vertical, 10)
         .background(Theme.background.opacity(0.96).ignoresSafeArea(edges: .bottom))
+    }
+}
+
+/// A podium step that grows up from the floor (3rd first, then 2nd, then 1st).
+struct PodiumBar: View {
+    let rank: Int
+    let delay: Double
+    @State private var grown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var height: CGFloat { rank == 1 ? 96 : (rank == 2 ? 68 : 46) }
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(rank == 1 ? Theme.volt : Theme.surfaceRaised)
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(LinearGradient(colors: [Color.white.opacity(rank == 1 ? 0.25 : 0.08), .clear],
+                                     startPoint: .top, endPoint: .bottom)))
+            .frame(height: grown || reduceMotion ? height : 8)
+            .overlay(Text(Format.ordinal(rank)).font(.display(.headline))
+                .foregroundStyle(rank == 1 ? Theme.onVolt : Theme.ink)
+                .opacity(grown || reduceMotion ? 1 : 0))
+            .frame(height: height, alignment: .bottom)
+            .onAppear {
+                guard !grown, !reduceMotion else { return }
+                withAnimation(.spring(response: 0.55, dampingFraction: 0.62).delay(delay)) { grown = true }
+            }
     }
 }

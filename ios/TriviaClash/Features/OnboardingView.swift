@@ -37,17 +37,24 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 18) {
             Spacer()
             Image(systemName: symbol)
-                .font(.system(size: 56, weight: .bold))
-                .foregroundStyle(Theme.voltInk)
+                .font(.system(size: 40, weight: .bold))
+                .foregroundStyle(Theme.onVolt)
+                .frame(width: 88, height: 88)
+                .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Theme.volt)
+                    .shadow(color: Theme.volt.opacity(0.4), radius: 18, y: 8))
+                .symbolEffect(.bounce, value: page)
                 .accessibilityHidden(true)
+                .riseIn(0)
             Text(title)
                 .font(.display(.largeTitle))
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
+                .riseIn(1)
             Text(text)
                 .font(.title3)
                 .foregroundStyle(Theme.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
+                .riseIn(2)
             Spacer()
             Spacer()
         }
@@ -83,6 +90,8 @@ struct ProfileEditor: View {
                 Text(title).font(.display(.title)).foregroundStyle(Theme.ink)
                 HStack(spacing: 14) {
                     AvatarBadge(avatar: avatar, size: 64)
+                        .id(avatar)
+                        .transition(.scale.combined(with: .opacity))
                     VStack(alignment: .leading, spacing: 6) {
                         TextField("Display name", text: $name)
                             .font(.label(.title3))
@@ -91,7 +100,10 @@ struct ProfileEditor: View {
                             .submitLabel(.done)
                             .focused($nameFocused)
                             .padding(12)
-                            .background(RoundedRectangle(cornerRadius: 12).fill(Theme.surfaceRaised))
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surfaceRaised)
+                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .strokeBorder(nameFocused ? Theme.voltInk : Color.clear, lineWidth: 2)))
+                            .animation(.clashQuick, value: nameFocused)
                             .onChange(of: name) { _, value in
                                 if value.count > 16 { name = String(value.prefix(16)) }
                             }
@@ -104,11 +116,12 @@ struct ProfileEditor: View {
                 SectionLabel(text: "Badge")
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 6), spacing: 12) {
                     ForEach(0..<12, id: \.self) { i in
-                        Button { avatar = i; Haptics.tap() } label: {
+                        Button { withAnimation(.clashQuick) { avatar = i }; Haptics.tap() } label: {
                             AvatarBadge(avatar: i, size: 44)
-                                .overlay(Circle().stroke(Theme.ink, lineWidth: avatar == i ? 3 : 0).padding(-4))
+                                .overlay(Circle().stroke(Theme.voltInk, lineWidth: avatar == i ? 3 : 0).padding(-4))
+                                .scaleEffect(avatar == i ? 1.08 : 1)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         .accessibilityLabel("Badge \(i + 1)")
                         .accessibilityAddTraits(avatar == i ? .isSelected : [])
                     }

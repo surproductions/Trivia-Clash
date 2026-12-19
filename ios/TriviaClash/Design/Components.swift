@@ -1,23 +1,97 @@
 import CoreImage.CIFilterBuiltins
 import SwiftUI
 
+// MARK: - Motion
+
+extension Animation {
+    /// The app's one spring for most movement.
+    static let clash = Animation.spring(response: 0.42, dampingFraction: 0.82)
+    /// Quick spring for presses and small state changes.
+    static let clashQuick = Animation.spring(response: 0.28, dampingFraction: 0.7)
+}
+
+/// Fades and lifts a view in once, a little after the one before it.
+private struct RiseIn: ViewModifier {
+    let index: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown || reduceMotion ? 1 : 0)
+            .offset(y: shown || reduceMotion ? 0 : 18)
+            .scaleEffect(shown || reduceMotion ? 1 : 0.98)
+            .onAppear {
+                guard !shown, !reduceMotion else { return }
+                withAnimation(.clash.delay(Double(index) * 0.06)) { shown = true }
+            }
+    }
+}
+
+/// Side-to-side shake, driven by an animatable count.
+struct ShakeEffect: GeometryEffect {
+    var shakes: CGFloat
+    var animatableData: CGFloat {
+        get { shakes }
+        set { shakes = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: 8 * sin(shakes * .pi * 4), y: 0))
+    }
+}
+
+extension View {
+    /// Staggered entrance (off with Reduce Motion).
+    func riseIn(_ index: Int = 0) -> some View { modifier(RiseIn(index: index)) }
+}
+
+/// Shrinks a little while pressed. For cards and tiles that are buttons.
+struct PressStyle: ButtonStyle {
+    var scale: CGFloat = 0.97
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? scale : 1)
+            .brightness(configuration.isPressed ? -0.03 : 0)
+            .animation(.clashQuick, value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == PressStyle {
+    static var press: PressStyle { PressStyle() }
+}
+
 // MARK: - Buttons
 
 struct PrimaryButtonStyle: ButtonStyle {
-    var tint: Color = Theme.volt
+    var tint: Color?
+    var text: Color?
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
+        let fill = tint ?? Theme.volt
         configuration.label
             .font(.display(.headline))
             .textCase(.uppercase)
-            .foregroundStyle(Theme.onVolt)
+            .tracking(0.5)
+            .foregroundStyle(text ?? Theme.onVolt)
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.horizontal, 16)
-            .background(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).fill(tint))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.35)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                    .fill(fill)
+                    .overlay(
+                        // A soft highlight along the top edge gives the button some depth.
+                        RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                            .fill(LinearGradient(colors: [Color.white.opacity(0.22), .clear],
+                                                 startPoint: .top, endPoint: .center))
+                    )
+                    .shadow(color: fill.opacity(isEnabled ? 0.35 : 0), radius: configuration.isPressed ? 4 : 14,
+                            y: configuration.isPressed ? 2 : 6)
+            )
+            .opacity(isEnabled ? 1 : 0.35)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.clashQuick, value: configuration.isPressed)
     }
 }
 
@@ -30,8 +104,15 @@ struct SecondaryButtonStyle: ButtonStyle {
             .foregroundStyle(Theme.ink)
             .frame(maxWidth: .infinity, minHeight: 52)
             .padding(.horizontal, 16)
-            .background(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).fill(Theme.surfaceRaised))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                    .fill(Theme.surface)
+                    .overlay(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                        .strokeBorder(Theme.stroke, lineWidth: 1))
+            )
+            .opacity(isEnabled ? 1 : 0.4)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.clashQuick, value: configuration.isPressed)
     }
 }
 
@@ -53,7 +134,22 @@ struct Panel<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).fill(Theme.surface))
+            .background(CardBackground())
+    }
+}
+
+/// Card fill with a hairline edge and, in light mode, a soft shadow.
+struct CardBackground: View {
+    var corner: CGFloat = Theme.corner
+    var fill: Color?
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: corner, style: .continuous)
+            .fill(fill ?? Theme.surface)
+            .overlay(RoundedRectangle(cornerRadius: corner, style: .continuous)
+                .strokeBorder(Theme.stroke.opacity(scheme == .dark ? 0.7 : 0.45), lineWidth: 1))
+            .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.06), radius: 12, y: 4)
     }
 }
 
@@ -70,16 +166,20 @@ struct SectionLabel: View {
     }
 }
 
-/// The wordmark: two heavy words split by a slanted volt bar.
+/// The wordmark: two heavy words split by a slanted accent bar that swings in.
 struct Wordmark: View {
     var size: Font.TextStyle = .largeTitle
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var drawn = false
+
     var body: some View {
         HStack(spacing: 10) {
             Text("TRIVIA").foregroundStyle(Theme.ink)
             Rectangle()
                 .fill(Theme.volt)
                 .frame(width: 6)
-                .rotationEffect(.degrees(14))
+                .scaleEffect(y: drawn || reduceMotion ? 1 : 0.1, anchor: .bottom)
+                .rotationEffect(.degrees(drawn || reduceMotion ? 14 : -20))
                 .padding(.vertical, 2)
             Text("CLASHER").foregroundStyle(Theme.voltInk)
         }
@@ -87,8 +187,58 @@ struct Wordmark: View {
         .lineLimit(1)
         .minimumScaleFactor(0.5)
         .fixedSize(horizontal: false, vertical: true)
+        .onAppear {
+            guard !drawn, !reduceMotion else { return }
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.55).delay(0.15)) { drawn = true }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Trivia Clasher")
+    }
+}
+
+// MARK: - Segmented switch
+
+/// A themed segmented control: grey track, an accent segment that glides to the choice.
+struct SegmentedSwitch<Value: Hashable>: View {
+    @Binding var selection: Value
+    let options: [(value: Value, label: String)]
+    @Namespace private var ns
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(options.indices, id: \.self) { i in
+                segment(options[i].value, options[i].label)
+            }
+        }
+        .padding(4)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.surfaceRaised))
+    }
+
+    private func segment(_ value: Value, _ label: String) -> some View {
+        let on = value == selection
+        return Button {
+            guard !on else { return }
+            Haptics.tap()
+            withAnimation(.clash) { selection = value }
+        } label: {
+            Text(label)
+                .font(.label(.subheadline))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(on ? Theme.onVolt : Theme.inkMuted)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .background {
+                    if on {
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(Theme.volt)
+                            .shadow(color: Theme.volt.opacity(0.3), radius: 6, y: 2)
+                            .matchedGeometryEffect(id: "seg", in: ns)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
@@ -101,9 +251,10 @@ struct AvatarBadge: View {
     var body: some View {
         ZStack {
             Circle().fill(Theme.avatarColor(avatar))
+            Circle().fill(LinearGradient(colors: [Color.white.opacity(0.28), .clear], startPoint: .top, endPoint: .bottom))
             Image(systemName: Theme.avatarGlyph(avatar))
                 .font(.system(size: size * 0.45, weight: .bold))
-                .foregroundStyle(Theme.onVolt)
+                .foregroundStyle(Theme.onBright)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -116,7 +267,7 @@ struct TeamTag: View {
         Text(TeamStyle.name(index))
             .font(.label(.caption2))
             .textCase(.uppercase)
-            .foregroundStyle(Theme.onVolt)
+            .foregroundStyle(Theme.onBright)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(Capsule().fill(Theme.teamColor(index)))
@@ -142,11 +293,14 @@ struct Chip: View {
 // MARK: - Countdown
 
 /// Ring + number. The number is whole seconds remaining (rounded up), which is
-/// what the player can act on; the ring sweeps smoothly.
+/// what the player can act on; the ring sweeps smoothly. In the last three
+/// seconds the number gives a small beat each second.
 struct CountdownRing: View {
     let remainingMs: Int64
     var totalMs: Int64 = 10_000
     var size: CGFloat = 84
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var beat = false
 
     private var fraction: Double { min(1, max(0, Double(remainingMs) / Double(totalMs))) }
     private var seconds: Int { Int((remainingMs + 999) / 1000) }
@@ -154,17 +308,27 @@ struct CountdownRing: View {
 
     var body: some View {
         ZStack {
+            Circle().fill(Theme.surface)
             Circle().stroke(Theme.surfaceRaised, lineWidth: 8)
             Circle()
                 .trim(from: 0, to: fraction)
                 .stroke(tint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                .shadow(color: tint.opacity(0.45), radius: 6)
             Text("\(seconds)")
                 .font(.numeric(.title))
                 .foregroundStyle(seconds <= 3 ? Theme.wrong : Theme.ink)
-                .contentTransition(.numericText())
+                .contentTransition(.numericText(countsDown: true))
+                .scaleEffect(beat ? 1.28 : 1)
         }
         .frame(width: size, height: size)
+        .onChange(of: seconds) { _, s in
+            guard s <= 3, s > 0, !reduceMotion else { return }
+            withAnimation(.spring(response: 0.12, dampingFraction: 0.6)) { beat = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.13) {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.5)) { beat = false }
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Time remaining")
         .accessibilityValue("\(seconds) seconds")
@@ -184,6 +348,10 @@ struct AnswerButton: View {
     var count: Int?
     let action: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shakes: CGFloat = 0
+    @State private var pop = false
+
     private static let letters = ["A", "B", "C", "D"]
 
     private var fill: Color {
@@ -197,19 +365,18 @@ struct AnswerButton: View {
 
     private var textColor: Color {
         switch state {
-        case .chosen, .correct, .wrong: return Theme.onVolt
+        case .chosen: return Theme.onVolt
+        case .correct, .wrong: return Theme.onStatus
         default: return Theme.ink
         }
     }
 
+    private var plain: Bool { state == .idle || state == .dimmed || state == .revealedOther }
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Text(Self.letters[index])
-                    .font(.system(.headline, design: .monospaced).weight(.heavy))
-                    .frame(width: 34, height: 34)
-                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(state == .idle || state == .dimmed || state == .revealedOther ? Theme.surfaceRaised : Color.white.opacity(0.35)))
+                letterTile
                 Text(text)
                     .font(.label(.body))
                     .multilineTextAlignment(.leading)
@@ -220,19 +387,71 @@ struct AnswerButton: View {
                         .font(.numeric(.subheadline))
                         .accessibilityLabel("\(count) players chose this")
                 }
-                if state == .correct { Image(systemName: "checkmark.circle.fill").font(.title3) }
-                if state == .wrong { Image(systemName: "xmark.circle.fill").font(.title3) }
+                if let mark {
+                    Image(systemName: mark).font(state == .chosen ? Font.subheadline : Font.title3)
+                        .transition(.scale.combined(with: .opacity))
+                }
             }
             .foregroundStyle(textColor)
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).fill(fill))
+            .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
+            .background(CardBackground(fill: fill))
+            .overlay {
+                if state == .correct && !reduceMotion {
+                    // A ring that swells out once from the right answer.
+                    RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                        .stroke(Theme.correct, lineWidth: 3)
+                        .scaleEffect(pop ? 1.06 : 1)
+                        .opacity(pop ? 0 : 0.9)
+                        .allowsHitTesting(false)
+                }
+            }
+            .scaleEffect(state == .dimmed ? 0.97 : (state == .chosen && pop ? 1.02 : 1))
             .opacity(state == .dimmed ? 0.45 : 1)
+            .modifier(ShakeEffect(shakes: shakes))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle(scale: 0.97))
+        .animation(reduceMotion ? nil : .clash, value: state)
+        .onAppear { react(to: state) }
+        .onChange(of: state) { _, new in react(to: new) }
         .accessibilityLabel("Answer \(Self.letters[index]): \(text)")
         .accessibilityValue(accessibilityState)
+    }
+
+    private var letterTile: some View {
+        let tint = plain ? Theme.letterTint(index) : nil
+        return Text(Self.letters[index])
+            .font(.system(.headline, design: .rounded).weight(.heavy))
+            .foregroundStyle(tint != nil ? Color.white : textColor)
+            .frame(width: 36, height: 36)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(tint ?? (plain ? Theme.surfaceRaised : Color.white.opacity(0.3))))
+    }
+
+    private var mark: String? {
+        switch state {
+        case .correct: return "checkmark.circle.fill"
+        case .wrong: return "xmark.circle.fill"
+        case .chosen: return "lock.fill"
+        default: return nil
+        }
+    }
+
+    private func react(to state: AnswerState) {
+        guard !reduceMotion else { return }
+        switch state {
+        case .wrong:
+            withAnimation(.easeInOut(duration: 0.45)) { shakes += 1 }
+        case .correct:
+            pop = false
+            withAnimation(.easeOut(duration: 0.8).delay(0.1)) { pop = true }
+        case .chosen:
+            withAnimation(.clashQuick) { pop = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { withAnimation(.clash) { pop = false } }
+        default:
+            break
+        }
     }
 
     private var accessibilityState: String {
@@ -269,10 +488,11 @@ struct ConnectionBanner: View {
             Text(text).lineLimit(2)
         }
         .font(.label(.footnote))
-        .foregroundStyle(Theme.onVolt)
+        .foregroundStyle(Theme.onStatus)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .background(Capsule().fill(color))
+        .transition(.move(edge: .top).combined(with: .opacity))
         .accessibilityElement(children: .combine)
     }
 }

@@ -11,28 +11,23 @@ struct HomeView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    header
-                    VStack(spacing: 12) {
-                        modeCard(route: .solo, symbol: "person.fill", title: "Solo",
-                                 subtitle: "Beat your best score. Works offline.", primary: true)
-                        modeCard(route: .host, symbol: "dot.radiowaves.left.and.right", title: "Host a game",
-                                 subtitle: "Friends nearby join with your room code.")
-                        modeCard(route: .join, symbol: "keyboard", title: "Join a game",
-                                 subtitle: "Enter a code or pick a room nearby.")
+                VStack(alignment: .leading, spacing: 20) {
+                    header.riseIn(0)
+                    soloCard.riseIn(1)
+                    HStack(spacing: 12) {
+                        modeCard(route: .host, tint: 1, symbol: "dot.radiowaves.left.and.right", title: "Host",
+                                 subtitle: "Friends nearby join with your code")
+                        modeCard(route: .join, tint: 2, symbol: "qrcode.viewfinder", title: "Join",
+                                 subtitle: "Enter a code or pick a room")
                     }
-                    statsStrip
-                    rules
+                    .riseIn(2)
+                    statsStrip.riseIn(3)
+                    rules.riseIn(4)
                 }
                 .padding(Theme.gutter)
             }
             .clashBackground()
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { path.append(.settings) } label: { Image(systemName: "gearshape.fill") }
-                        .accessibilityLabel("Settings")
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
                 case .solo: SoloSetupView()
@@ -53,43 +48,105 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center) {
+        HStack(alignment: .center, spacing: 10) {
             Wordmark(size: .title2)
-            Spacer()
+            Spacer(minLength: 8)
+            Button { path.append(.settings) } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: 40, height: 40)
+                    .background(CardBackground(corner: 20))
+            }
+            .buttonStyle(.press)
+            .accessibilityLabel("Settings")
             if let profile = app.profile {
                 Button { path.append(.profile) } label: {
-                    HStack(spacing: 8) {
-                        Text(profile.name).font(.label(.subheadline)).foregroundStyle(Theme.ink).lineLimit(1)
-                        AvatarBadge(avatar: profile.avatar, size: 34)
-                    }
+                    AvatarBadge(avatar: profile.avatar, size: 40)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel("Profile, \(profile.name)")
             }
         }
         .padding(.top, 8)
     }
 
-    private func modeCard(route: HomeRoute, symbol: String, title: String, subtitle: String, primary: Bool = false) -> some View {
-        Button { path.append(route) } label: {
-            HStack(spacing: 16) {
-                Image(systemName: symbol)
-                    .font(.system(size: 22, weight: .bold))
-                    .frame(width: 48, height: 48)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(primary ? Theme.onVolt.opacity(0.12) : Theme.surfaceRaised))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.display(.title3))
-                    Text(subtitle).font(.subheadline).opacity(0.8)
+    /// The main call to action: a big accent card with a faint oversized glyph.
+    private var soloCard: some View {
+        Button { path.append(.solo) } label: {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: "bolt.fill")
+                    .font(.system(size: 150, weight: .black))
+                    .foregroundStyle(Theme.onVolt.opacity(0.08))
+                    .rotationEffect(.degrees(12))
+                    .offset(x: 26, y: -18)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "person.fill")
+                        Text("Solo").textCase(.uppercase).tracking(1.2)
+                    }
+                    .font(.label(.caption))
+                    .opacity(0.75)
+                    Text("Play now").font(.display(.largeTitle))
+                    Text("Beat your best score. Works offline.")
+                        .font(.subheadline)
+                        .opacity(0.8)
+                    HStack {
+                        if let best = app.stats.bestScores["10"] {
+                            Label("Best \(Format.points(best))", systemImage: "trophy.fill")
+                                .font(.label(.footnote))
+                                .padding(.horizontal, 10).padding(.vertical, 6)
+                                .background(Capsule().fill(Theme.onVolt.opacity(0.12)))
+                        }
+                        Spacer()
+                        Image(systemName: "arrow.right")
+                            .font(.headline.weight(.heavy))
+                            .frame(width: 44, height: 44)
+                            .background(Circle().fill(Theme.onVolt.opacity(0.14)))
+                    }
+                    .padding(.top, 4)
                 }
-                Spacer()
-                Image(systemName: "arrow.right").font(.headline)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .foregroundStyle(primary ? Theme.onVolt : Theme.ink)
-            .padding(16)
-            .background(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).fill(primary ? Theme.volt : Theme.surface))
+            .foregroundStyle(Theme.onVolt)
+            .padding(20)
+            .background(
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(Theme.volt)
+                    .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
+                        .fill(LinearGradient(colors: [Color.white.opacity(0.25), .clear, Color.black.opacity(0.08)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing)))
+                    .shadow(color: Theme.volt.opacity(0.35), radius: 20, y: 10)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Solo. Play now. Beat your best score. Works offline.")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func modeCard(route: HomeRoute, tint: Int, symbol: String, title: String, subtitle: String) -> some View {
+        let colour = Theme.modeTint(tint)
+        return Button { path.append(route) } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                Image(systemName: symbol)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(colour == nil ? Theme.voltInk : Color.white)
+                    .frame(width: 44, height: 44)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(colour ?? Theme.surfaceRaised))
+                Spacer(minLength: 0)
+                Text(title).font(.display(.title3)).foregroundStyle(Theme.ink)
+                Text(subtitle).font(.footnote).foregroundStyle(Theme.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+            .padding(16)
+            .background(CardBackground(corner: 22))
+        }
+        .buttonStyle(.press)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
@@ -113,8 +170,8 @@ struct HomeView: View {
             Text(label).font(.caption2).foregroundStyle(Theme.inkMuted).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface))
+        .padding(.vertical, 14)
+        .background(CardBackground(corner: 14))
         .accessibilityElement(children: .combine)
     }
 
@@ -134,7 +191,12 @@ struct HomeView: View {
 
     private func rule(_ symbol: String, _ text: String) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: symbol).foregroundStyle(Theme.voltInk).frame(width: 22).accessibilityHidden(true)
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Theme.voltInk)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(Theme.surfaceRaised))
+                .accessibilityHidden(true)
             Text(text).font(.subheadline).foregroundStyle(Theme.ink)
         }
     }

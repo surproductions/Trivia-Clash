@@ -34,9 +34,11 @@ struct RootView: View {
                 HomeView()
             }
         }
+        .tint(Theme.voltInk)
         .fullScreenCover(item: $app.session) { session in
             GameContainerView(session: session)
                 .environmentObject(app)
+                .tint(Theme.voltInk)
                 .preferredColorScheme(app.preferences.appearance.colorScheme)
         }
     }

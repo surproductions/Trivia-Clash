@@ -6,48 +6,70 @@ struct SettingsView: View {
     @State private var confirmStats = false
 
     var body: some View {
-        Form {
-            Section("Feedback") {
-                Toggle("Sound effects", isOn: $app.preferences.soundOn)
-                Toggle("Haptics", isOn: $app.preferences.hapticsOn)
-            }
-            Section {
-                Picker("Appearance", selection: $app.preferences.appearance) {
-                    ForEach(AppearanceSetting.allCases) { Text($0.title).tag($0) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                Text("Settings").font(.display(.largeTitle)).foregroundStyle(Theme.ink).riseIn(0)
+
+                section("Theme", index: 1) {
+                    ThemePicker(selection: Binding(
+                        get: { app.preferences.look },
+                        set: { look in withAnimation(.clash) { app.preferences.look = look } }))
                 }
-            } header: {
-                Text("Display")
-            } footer: {
-                Text("Animations follow your device's Reduce Motion setting.")
-            }
-            Section {
-                LabeledContent("Questions", value: "\(app.bank?.questions.count ?? 0)")
-                LabeledContent("Categories", value: "\(TriviaCategory.allCases.count)")
-                if let verified = app.bank?.verifiedOn, !verified.isEmpty {
-                    LabeledContent("Last reviewed", value: verified)
+
+                section("Appearance", index: 2,
+                        footer: "Animations follow your device's Reduce Motion setting.") {
+                    SegmentedSwitch(selection: $app.preferences.appearance,
+                                    options: AppearanceSetting.allCases.map { (value: $0, label: $0.title) })
                 }
-            } header: {
-                Text("Question bank")
-            } footer: {
-                Text("Every question includes an explanation and a reference link shown after the round. Answers are stored encrypted in the app and only revealed when a round closes.")
+
+                section("Feedback", index: 3) {
+                    Panel {
+                        VStack(spacing: 4) {
+                            toggleRow("Sound effects", symbol: "speaker.wave.2.fill", isOn: $app.preferences.soundOn)
+                            Divider().overlay(Theme.stroke)
+                            toggleRow("Haptics", symbol: "hand.tap.fill", isOn: $app.preferences.hapticsOn)
+                        }
+                    }
+                }
+
+                section("Question bank", index: 4,
+                        footer: "Every question includes an explanation and a reference link shown after the round. Answers are stored encrypted in the app and only revealed when a round closes.") {
+                    Panel {
+                        VStack(spacing: 10) {
+                            valueRow("Questions", "\(app.bank?.questions.count ?? 0)")
+                            valueRow("Categories", "\(TriviaCategory.allCases.count)")
+                            if let verified = app.bank?.verifiedOn, !verified.isEmpty {
+                                valueRow("Last reviewed", verified)
+                            }
+                        }
+                    }
+                }
+
+                section("Privacy", index: 5) {
+                    Panel {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text("Trivia Clasher has no accounts, ads or tracking. Your name, badge, settings and stats stay on this phone. In nearby games, your name and badge are shared only with players in the same room over a direct, encrypted local connection.")
+                                .font(.footnote)
+                                .foregroundStyle(Theme.inkMuted)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button("Reset statistics") { confirmStats = true }
+                                .buttonStyle(.secondary)
+                            Button { confirmReset = true } label: {
+                                Text("Delete all my data").foregroundStyle(Theme.wrong)
+                            }
+                            .buttonStyle(.secondary)
+                        }
+                    }
+                }
+
+                section("About", index: 6) {
+                    Panel { valueRow("Version", Bundle.main.versionString) }
+                }
             }
-            Section {
-                Text("Trivia Clasher has no accounts, ads or tracking. Your name, badge, settings and stats stay on this phone. In nearby games, your name and badge are shared only with players in the same room over a direct, encrypted local connection.")
-                    .font(.footnote)
-                Button("Reset statistics") { confirmStats = true }
-                Button("Delete all my data", role: .destructive) { confirmReset = true }
-            } header: {
-                Text("Privacy")
-            }
-            Section {
-                LabeledContent("Version", value: Bundle.main.versionString)
-            } header: {
-                Text("About")
-            }
+            .padding(Theme.gutter)
         }
-        .scrollContentBackground(.hidden)
         .clashBackground()
-        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Reset your statistics?", isPresented: $confirmStats, titleVisibility: .visible) {
             Button("Reset statistics", role: .destructive) { app.resetStats() }
         }
@@ -56,6 +78,129 @@ struct SettingsView: View {
         } message: {
             Text("This removes your name, badge, settings, stats and question history. It can't be undone.")
         }
+    }
+
+    private func section<Content: View>(_ title: String, index: Int, footer: String? = nil,
+                                        @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionLabel(text: title)
+            content()
+            if let footer {
+                Text(footer).font(.footnote).foregroundStyle(Theme.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .riseIn(index)
+    }
+
+    private func toggleRow(_ title: String, symbol: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.voltInk)
+                    .frame(width: 30, height: 30)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.surfaceRaised))
+                    .accessibilityHidden(true)
+                Text(title).font(.label(.body)).foregroundStyle(Theme.ink)
+            }
+        }
+        .tint(Theme.voltInk)
+        .padding(.vertical, 4)
+    }
+
+    private func valueRow(_ title: String, _ value: String) -> some View {
+        HStack {
+            Text(title).font(.body).foregroundStyle(Theme.ink)
+            Spacer()
+            Text(value).font(.label(.body)).foregroundStyle(Theme.inkMuted)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A small picture of each theme: its page, a card, an accent button and the
+/// answer letters. Tapping one switches the whole app at once.
+struct ThemePicker: View {
+    @Binding var selection: Look
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            ForEach(Look.allCases) { look in
+                Button {
+                    guard look != selection else { return }
+                    Haptics.tap()
+                    selection = look
+                } label: {
+                    ThemeSwatch(look: look, selected: look == selection)
+                }
+                .buttonStyle(.press)
+                .accessibilityLabel("\(look.title) theme, \(look.blurb)")
+                .accessibilityAddTraits(look == selection ? .isSelected : [])
+            }
+        }
+    }
+}
+
+struct ThemeSwatch: View {
+    let look: Look
+    let selected: Bool
+
+    var body: some View {
+        let p = look.palette
+        VStack(alignment: .leading, spacing: 10) {
+            // Miniature screen
+            ZStack(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(p.background)
+                Circle().fill(p.glowA).frame(width: 70).blur(radius: 18).offset(x: 70, y: -20)
+                VStack(alignment: .leading, spacing: 6) {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(p.accent).frame(height: 22)
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(p.onAccent.opacity(0.7)).frame(width: 34, height: 5).padding(.leading, 8)
+                        }
+                    HStack(spacing: 4) {
+                        ForEach(0..<4, id: \.self) { i in
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(look.isColorful ? letterColour(i) : p.surfaceRaised)
+                                .frame(height: 14)
+                        }
+                    }
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(p.surface).frame(height: 18)
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(p.inkMuted.opacity(0.6)).frame(width: 44, height: 4).padding(.leading, 8)
+                        }
+                }
+                .padding(8)
+            }
+            .frame(height: 92)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(look.title).font(.label(.subheadline)).foregroundStyle(Theme.ink)
+                    Text(look.blurb).font(.caption2).foregroundStyle(Theme.inkMuted).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(selected ? Theme.voltInk : Theme.stroke)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+        }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                .fill(Theme.surface)
+                .overlay(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
+                    .strokeBorder(selected ? Theme.voltInk : Theme.stroke.opacity(0.6), lineWidth: selected ? 2 : 1))
+        )
+        .scaleEffect(selected ? 1 : 0.98)
+        .animation(.clash, value: selected)
+    }
+
+    private func letterColour(_ i: Int) -> Color {
+        [Color(UIColor(hex: 0xFF4F8B)), Color(UIColor(hex: 0x00A3FF)),
+         Color(UIColor(hex: 0xFF8A00)), Color(UIColor(hex: 0x00B47A))][i]
     }
 }
 

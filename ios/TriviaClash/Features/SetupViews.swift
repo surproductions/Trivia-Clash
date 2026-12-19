@@ -33,29 +33,21 @@ struct MatchSettingsForm: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 SectionLabel(text: "Difficulty")
-                Picker("Difficulty", selection: $settings.difficulty) {
-                    ForEach(DifficultyFilter.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
+                SegmentedSwitch(selection: $settings.difficulty,
+                                options: DifficultyFilter.allCases.map { (value: $0, label: $0.title) })
             }
 
             VStack(alignment: .leading, spacing: 10) {
                 SectionLabel(text: "Questions")
-                Picker("Questions", selection: $settings.questionCount) {
-                    ForEach(lengths, id: \.self) { n in
-                        Text(mode == .solo && n == 30 ? "30 · Extended" : "\(n)").tag(n)
-                    }
-                }
-                .pickerStyle(.segmented)
+                SegmentedSwitch(selection: $settings.questionCount,
+                                options: lengths.map { n in (value: n, label: mode == .solo && n == 30 ? "30 · Extended" : "\(n)") })
             }
 
             if showTeams {
                 VStack(alignment: .leading, spacing: 10) {
                     SectionLabel(text: "Teams")
-                    Picker("Teams", selection: $settings.teamCount) {
-                        ForEach(2...4, id: \.self) { Text("\($0) teams").tag($0) }
-                    }
-                    .pickerStyle(.segmented)
+                    SegmentedSwitch(selection: $settings.teamCount,
+                                    options: (2...4).map { (value: $0, label: "\($0) teams") })
                 }
             }
 
@@ -102,13 +94,14 @@ struct CategoryGrid: View {
                             .minimumScaleFactor(0.8)
                         Text("\(count) Qs").font(.caption2).opacity(0.7)
                     }
-                    .foregroundStyle(isOn ? Theme.onVolt : Theme.inkMuted)
+                    .foregroundStyle(isOn ? (Theme.look.isColorful ? Color.white : Theme.onVolt) : Theme.inkMuted)
                     .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
                     .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(isOn ? Theme.volt : Theme.surface))
+                    .background(CardBackground(corner: 16, fill: isOn ? Theme.categoryFill(cat) : Theme.surface))
+                    .scaleEffect(isOn ? 1 : 0.96)
+                    .animation(.clash, value: isOn)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel(cat.title)
                 .accessibilityValue(isOn ? "Included, \(count) questions" : "Excluded")
                 .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -189,11 +182,9 @@ struct HostSetupView: View {
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     SectionLabel(text: "Mode")
-                    Picker("Mode", selection: $mode) {
-                        Text(GameMode.ffa.title).tag(GameMode.ffa)
-                        Text(GameMode.teams.title).tag(GameMode.teams)
-                    }
-                    .pickerStyle(.segmented)
+                    SegmentedSwitch(selection: $mode,
+                                    options: [(value: GameMode.ffa, label: GameMode.ffa.title),
+                                              (value: GameMode.teams, label: GameMode.teams.title)])
                 }
                 MatchSettingsForm(settings: $settings, mode: mode, bank: app.bank, showTeams: mode == .teams)
                 Button("Open room") { app.host(mode: mode, settings: settings.sanitized(for: mode)) }
@@ -243,7 +234,7 @@ struct JoinView: View {
                         .submitLabel(.join)
                         .focused($codeFocused)
                         .padding(.vertical, 14)
-                        .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.surface))
+                        .background(CardBackground())
                         .onChange(of: code) { _, value in
                             let n = RoomCode.normalize(value)
                             if n != value { code = n }
@@ -284,7 +275,7 @@ struct JoinView: View {
                                 Image(systemName: "arrow.right.circle.fill").font(.title2).foregroundStyle(Theme.voltInk)
                             }
                             .padding(14)
-                            .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.surface))
+                            .background(CardBackground())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Join \(room.hostName)'s room, code \(room.code)")

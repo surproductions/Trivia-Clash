@@ -61,6 +61,19 @@ struct Preferences: Codable, Equatable {
     var soundOn = true
     var hapticsOn = true
     var appearance: AppearanceSetting = .system
+    var look: Look = .classic
+
+    init() {}
+
+    // Each key is optional so preferences saved by an older version (before
+    // `look` existed) still load instead of resetting to defaults.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        soundOn = try c.decodeIfPresent(Bool.self, forKey: .soundOn) ?? true
+        hapticsOn = try c.decodeIfPresent(Bool.self, forKey: .hapticsOn) ?? true
+        appearance = (try? c.decodeIfPresent(AppearanceSetting.self, forKey: .appearance)) ?? .system
+        look = (try? c.decodeIfPresent(Look.self, forKey: .look)) ?? .classic
+    }
 }
 
 struct SoloStats: Codable, Equatable {

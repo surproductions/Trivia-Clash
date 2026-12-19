@@ -154,7 +154,7 @@ struct LobbyView: View {
                     ForEach(members) { m in playerRow(m) }
                 }
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous).fill(Theme.surface))
+                .background(CardBackground())
                 .overlay(RoundedRectangle(cornerRadius: Theme.corner, style: .continuous)
                     .stroke(Theme.teamColor(team).opacity(me?.team == team ? 1 : 0), lineWidth: 2))
             }
@@ -179,7 +179,7 @@ struct LobbyView: View {
             if !m.host {
                 Text(m.ready ? "Ready" : "Not ready")
                     .font(.label(.caption))
-                    .foregroundStyle(m.ready ? Theme.onVolt : Theme.inkMuted)
+                    .foregroundStyle(m.ready ? Theme.onStatus : Theme.inkMuted)
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(Capsule().fill(m.ready ? Theme.correct : Theme.surfaceRaised))
             }
@@ -215,7 +215,7 @@ struct LobbyView: View {
                     session.setReady(!me.ready)
                     Haptics.tap()
                 }
-                .buttonStyle(PrimaryButtonStyle(tint: me.ready ? Theme.correct : Theme.volt))
+                .buttonStyle(PrimaryButtonStyle(tint: me.ready ? Theme.correct : nil, text: me.ready ? Theme.onStatus : nil))
                 Text("The host starts the match when everyone is ready.").font(.footnote).foregroundStyle(Theme.inkMuted)
             }
         }
@@ -243,11 +243,9 @@ struct LobbyView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Picker("Mode", selection: $draftMode) {
-                        Text(GameMode.ffa.title).tag(GameMode.ffa)
-                        Text(GameMode.teams.title).tag(GameMode.teams)
-                    }
-                    .pickerStyle(.segmented)
+                    SegmentedSwitch(selection: $draftMode,
+                                    options: [(value: GameMode.ffa, label: GameMode.ffa.title),
+                                              (value: GameMode.teams, label: GameMode.teams.title)])
                     MatchSettingsForm(settings: $draftSettings, mode: draftMode, bank: app.bank, showTeams: draftMode == .teams)
                 }
                 .padding(Theme.gutter)
