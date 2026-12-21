@@ -10,6 +10,10 @@ on:
         description: "Upload the build to TestFlight"
         type: boolean
         default: true
+      runner:
+        description: "Mac to build on (macos-27 has Xcode 27 and the iOS 27 SDK)"
+        type: string
+        default: macos-26
 
 permissions:
   contents: write
@@ -25,7 +29,7 @@ env:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
