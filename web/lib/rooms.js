@@ -87,7 +87,7 @@ function compensation(room, pid) {
 
 /** First message on a socket: create a room, or join one with its code. */
 function hello(ws, msg, ip, state) {
-  if (msg.v !== PROTOCOL) return send(ws, { t: 'rejected', reason: 'Please update Trivia Clasher to play online.' });
+  if (msg.v !== PROTOCOL) return send(ws, { t: 'rejected', reason: 'Please update Beat the Clock Trivia to play online.' });
   const pid = String(msg.playerId || '').slice(0, 64);
   const secret = String(msg.secret || '');
   if (!/^[\w-]{8,64}$/.test(pid) || secret.length < 16 || secret.length > 128) {

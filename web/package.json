@@ -2,7 +2,7 @@
   "name": "trivia-clasher-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Trivia Clasher website and online game server (Render).",
+  "description": "Beat the Clock Trivia website and online game server (Render).",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

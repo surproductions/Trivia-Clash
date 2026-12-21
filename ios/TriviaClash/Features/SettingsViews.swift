@@ -34,7 +34,7 @@ struct SettingsView: View {
 
                 if TriviaServer.isConfigured {
                     section("Sync with the website", index: 4,
-                            footer: "Keeps one name, badge and set of stats on this phone and the Trivia Clasher website (or another phone). No account or email.") {
+                            footer: "Keeps one name, badge and set of stats on this phone and the Beat the Clock Trivia website (or another phone). No account or email.") {
                         SyncPanel(sync: app.sync)
                     }
                 }
@@ -55,7 +55,7 @@ struct SettingsView: View {
                 section("Privacy", index: 5) {
                     Panel {
                         VStack(alignment: .leading, spacing: 14) {
-                            Text("Trivia Clasher has no accounts, ads or tracking. Your name, badge, settings and stats stay on this phone. In nearby games, your name and badge are shared only with players in the same room over a direct, encrypted local connection. In online games they go through the Trivia Clasher server to players in the same room. If you turn on sync, your name, badge and game totals are kept on the server so your devices match; stopping sync removes this phone from them.")
+                            Text("Beat the Clock Trivia has no accounts, ads or tracking. Your name, badge, settings and stats stay on this phone. In nearby games, your name and badge are shared only with players in the same room over a direct, encrypted local connection. In online games they go through the Beat the Clock Trivia server to players in the same room. If you turn on sync, your name, badge and game totals are kept on the server so your devices match; stopping sync removes this phone from them.")
                                 .font(.footnote)
                                 .foregroundStyle(Theme.inkMuted)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -302,7 +302,7 @@ struct SyncPanel: View {
     private var offView: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Play on the website too?", systemImage: "globe").font(.label(.body)).foregroundStyle(Theme.ink)
-            Text("Link this phone with the website at \(TriviaServer.baseURL?.host ?? "the Trivia Clasher website") to keep one name, badge and set of stats.")
+            Text("Link this phone with the website at \(TriviaServer.baseURL?.host ?? "the Beat the Clock Trivia website") to keep one name, badge and set of stats.")
                 .font(.footnote).foregroundStyle(Theme.inkMuted).fixedSize(horizontal: false, vertical: true)
             Button(working ? "Getting a code…" : "Show a link code") { showCode() }
                 .buttonStyle(.primary).disabled(working)

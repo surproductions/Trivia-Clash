@@ -174,14 +174,14 @@ struct Wordmark: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text("TRIVIA").foregroundStyle(Theme.ink)
+            Text("BEAT THE CLOCK").foregroundStyle(Theme.ink)
             Rectangle()
                 .fill(Theme.volt)
                 .frame(width: 6)
                 .scaleEffect(y: drawn || reduceMotion ? 1 : 0.1, anchor: .bottom)
                 .rotationEffect(.degrees(drawn || reduceMotion ? 14 : -20))
                 .padding(.vertical, 2)
-            Text("CLASHER").foregroundStyle(Theme.voltInk)
+            Text("TRIVIA").foregroundStyle(Theme.voltInk)
         }
         .font(.display(size))
         .lineLimit(1)
@@ -192,7 +192,7 @@ struct Wordmark: View {
             withAnimation(.spring(response: 0.6, dampingFraction: 0.55).delay(0.15)) { drawn = true }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Trivia Clasher")
+        .accessibilityLabel("Beat the Clock Trivia")
     }
 }
 

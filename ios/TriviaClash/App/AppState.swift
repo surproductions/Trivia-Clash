@@ -121,7 +121,7 @@ final class AppState: ObservableObject {
         session = NearbyHostSession(profile: profile, mode: mode, settings: settings, bank: bank, seen: seenSet)
     }
 
-    /// Opens a room on the Trivia Clasher server: friends join from anywhere,
+    /// Opens a room on the Beat the Clock Trivia server: friends join from anywhere,
     /// in the app or on the website.
     func hostOnline(mode: GameMode, settings: MatchSettings) {
         guard let profile else { return }

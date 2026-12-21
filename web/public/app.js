@@ -1,4 +1,4 @@
-/* Trivia Clasher website. Plain JavaScript, no build step.
+/* Beat the Clock Trivia website. Plain JavaScript, no build step.
    Plays solo and online rooms against the server (lib/rooms.js), the same rooms
    the iPhone app joins, and syncs name, badge and stats with the app through a
    link code (lib/sync.js). Everything else stays in this browser. */
@@ -209,7 +209,7 @@ async function api(method, path, body, auth = true) {
   try {
     res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
   } catch {
-    throw new Error('Can’t reach Trivia Clasher right now. Check your connection.');
+    throw new Error('Can’t reach Beat the Clock Trivia right now. Check your connection.');
   }
   let data = {};
   try { data = await res.json(); } catch { /* empty */ }
@@ -506,8 +506,8 @@ function confirmSheet(title, detail, okLabel, danger = true) {
 // ---------- Shared pieces ----------
 
 function wordmark(big) {
-  return h('div', { class: `wordmark${big ? ' big' : ''}`, role: 'img', 'aria-label': 'Trivia Clasher' },
-    h('span', {}, 'TRIVIA'), h('span', { class: 'bar' }), h('span', { class: 'b' }, 'CLASHER'));
+  return h('div', { class: `wordmark${big ? ' big' : ''}`, role: 'img', 'aria-label': 'Beat the Clock Trivia' },
+    h('span', {}, 'BEAT THE CLOCK'), h('span', { class: 'bar' }), h('span', { class: 'b' }, 'TRIVIA'));
 }
 
 function backBar(title, to = 'home') {
@@ -778,7 +778,7 @@ function linkScreen() {
     backBar('Link with the app', profile ? 'home' : 'onboarding'),
     h('div', { class: 'card stack' },
       h('p', { class: 'label' }, 'On your iPhone'),
-      h('p', {}, 'Open Trivia Clasher, tap the gear, then ', h('b', {}, 'Sync with the website → Show a link code'), '.'),
+      h('p', {}, 'Open Beat the Clock Trivia, tap the gear, then ', h('b', {}, 'Sync with the website → Show a link code'), '.'),
       h('p', { class: 'muted small' }, 'Then type the 6-character code here. Your name, badge and stats will be the same on both.')),
     input, msg, btn,
     profile && h('p', { class: 'muted small' }, 'Want to start from this browser instead? Go to Settings → Sync and tap “Show a link code”, then type it in the app.'));
@@ -813,7 +813,7 @@ function settings() {
     section('Sound', h('div', { class: 'card' }, toggle('Sound effects', null, prefs.sound, v => setPrefs({ sound: v })))),
     section('Sync', syncBox),
     section('Privacy', h('div', { class: 'card stack' },
-      h('p', { class: 'muted small' }, 'Trivia Clasher has no accounts, ads or tracking. Your name, badge, settings and stats are kept in this browser. In online games, your name and badge are shown to players in the same room. If you link devices, your name, badge and game totals are kept on the Trivia Clasher server so your devices match; turning sync off removes this device from them.'),
+      h('p', { class: 'muted small' }, 'Beat the Clock Trivia has no accounts, ads or tracking. Your name, badge, settings and stats are kept in this browser. In online games, your name and badge are shown to players in the same room. If you link devices, your name, badge and game totals are kept on the Beat the Clock Trivia server so your devices match; turning sync off removes this device from them.'),
       h('button', { class: 'btn secondary', onclick: async () => {
         if (!await confirmSheet('Reset your statistics?', 'This clears the stats kept in this browser.', 'Reset statistics')) return;
         stats = { gamesPlayed: 0, questionsAnswered: 0, correctAnswers: 0, bestStreak: 0, bestScores: {}, multiplayerGames: 0, multiplayerWins: 0 };
@@ -825,7 +825,7 @@ function settings() {
         ['tc.profile', 'tc.stats', 'tc.sync', 'tc.seen', 'tc.settings', 'tc.recorded', 'tc.prefs', 'tc.secret'].forEach(k => localStorage.removeItem(k));
         location.href = '/';
       } }, 'Delete all my data'))),
-    h('p', { class: 'muted tiny center', style: { textAlign: 'center' } }, `Trivia Clasher for the web${meta ? ` · ${fmt(meta.questions)} questions` : ''}`));
+    h('p', { class: 'muted tiny center', style: { textAlign: 'center' } }, `Beat the Clock Trivia for the web${meta ? ` · ${fmt(meta.questions)} questions` : ''}`));
   if (route.focus) requestAnimationFrame(() => { document.getElementById(route.focus === 'profile' ? 'your-profile' : route.focus)?.scrollIntoView({ block: 'start' }); route.focus = null; });
   return view;
 }
@@ -996,8 +996,8 @@ function lobby(v) {
       h('p', { class: 'muted small' }, 'Join on this website or in the iPhone app (Join a game).'),
       h('div', { class: 'row', style: { justifyContent: 'center' } },
         h('button', { class: 'btn secondary small', onclick: async () => {
-          const text = `Join my Trivia Clasher game: code ${s.code}`;
-          if (navigator.share) { try { await navigator.share({ title: 'Trivia Clasher', text, url: shareUrl }); } catch { /* cancelled */ } }
+          const text = `Join my Beat the Clock Trivia game: code ${s.code}`;
+          if (navigator.share) { try { await navigator.share({ title: 'Beat the Clock Trivia', text, url: shareUrl }); } catch { /* cancelled */ } }
           else { try { await navigator.clipboard.writeText(`${text} ${shareUrl}`); toast('Link copied'); } catch { toast(shareUrl); } }
         } }, navigator.share ? 'Share invite' : 'Copy invite link'))),
     h('div', { class: 'stack' }, h('p', { class: 'label' }, `Players · ${active.length} of ${s.maxPlayers}`), h('div', { class: 'card' }, active.map(playerRow))),

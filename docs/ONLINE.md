@@ -1,6 +1,6 @@
 # Online play, the website and sync
 
-The Trivia Clasher website (`web/`) is a small Node server hosted on Render. It does three things:
+The Beat the Clock Trivia website (`web/`) is a small Node server hosted on Render. It does three things:
 
 1. **Serves the website**: a phone-friendly version of the game (`web/public/`, plain HTML, CSS and JavaScript, no build step) with the same four themes as the app.
 2. **Runs online rooms**: the server is the referee, using a JavaScript copy of the app's rules (`web/lib/engine.js`, a port of `MatchEngine.swift`). Players on the website and in the app join the same room with the same 5-letter code.

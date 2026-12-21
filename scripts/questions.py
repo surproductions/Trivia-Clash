@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trivia Clasher question-bank tool.
+"""Beat the Clock Trivia question-bank tool.
 
   questions.py validate          check every file in questions/ (exit 1 on any error)
   questions.py stats             print counts per category and difficulty

@@ -158,7 +158,7 @@ final class LookWatch {
 
 // MARK: - Theme
 
-/// Trivia Clasher visual identity. Colour is used where it carries meaning
+/// Beat the Clock Trivia visual identity. Colour is used where it carries meaning
 /// (your answer, right/wrong, teams, the clock). Colours are computed from the
 /// current look, so read them where they are drawn, never in a stored property.
 enum Theme {

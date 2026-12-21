@@ -1,4 +1,4 @@
-# Render blueprint for the Trivia Clasher website and online game server.
+# Render blueprint for the Beat the Clock Trivia website and online game server.
 # Render → New → Blueprint → pick this repository. Free plan: the server sleeps after
 # 15 minutes without visitors and takes about a minute to wake up.
 services:

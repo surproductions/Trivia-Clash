@@ -162,7 +162,7 @@ struct SoloSetupView: View {
 }
 
 /// Where a hosted room runs: on this phone for players nearby, or on the
-/// Trivia Clasher server for players anywhere (app or website).
+/// Beat the Clock Trivia server for players anywhere (app or website).
 enum HostPlace: String, Hashable {
     case nearby, online
 }
@@ -189,7 +189,7 @@ struct HostSetupView: View {
                 Panel {
                     VStack(alignment: .leading, spacing: 8) {
                         if isOnline {
-                            Label("Friends join from anywhere: in the Trivia Clasher app or on the website, with the room code.",
+                            Label("Friends join from anywhere: in the Beat the Clock Trivia app or on the website, with the room code.",
                                   systemImage: "globe")
                             Label("Needs an internet connection. If the server has been quiet, opening the room can take up to a minute.",
                                   systemImage: "wifi")

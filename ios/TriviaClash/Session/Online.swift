@@ -3,7 +3,7 @@ import Security
 import SwiftUI
 import UIKit
 
-// Online play and sync through the Trivia Clasher server (web/ in this repository,
+// Online play and sync through the Beat the Clock Trivia server (web/ in this repository,
 // hosted on Render). The server runs the same match rules as MatchEngine.swift and
 // sends each player the same PlayerView JSON a nearby host would, so every game
 // screen works unchanged. Protocol: docs/ONLINE.md.
@@ -376,7 +376,7 @@ final class SyncService: ObservableObject {
         do {
             (data, response) = try await URLSession.shared.data(for: request)
         } catch {
-            throw SyncError(message: "Can't reach Trivia Clasher right now. Check your connection.")
+            throw SyncError(message: "Can't reach Beat the Clock Trivia right now. Check your connection.")
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 401, auth, bearer == nil {

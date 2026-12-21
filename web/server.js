@@ -1,5 +1,5 @@
 'use strict';
-// Trivia Clasher website + online game server, made for Render (render.yaml).
+// Beat the Clock Trivia website + online game server, made for Render (render.yaml).
 //   GET  /                      the website (public/)
 //   WS   /ws                    online rooms (lib/rooms.js), shared by the website and the iPhone app
 //   GET  /api/meta              question counts for the setup screen
@@ -101,6 +101,8 @@ app.use(express.static(path.join(__dirname, 'public'), {
 }));
 // Links like /join/ABCDE open the website on that code.
 app.get(['/join/:code', '/link'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/privacy', (req, res) => res.sendFile(path.join(__dirname, 'public', 'privacy.html')));
+app.get('/support', (req, res) => res.sendFile(path.join(__dirname, 'public', 'support.html')));
 
 // Broken JSON / too-large bodies answer in plain words.
 app.use((err, req, res, next) => {
@@ -112,5 +114,5 @@ app.use((err, req, res, next) => {
 const server = http.createServer(app);
 rooms.attach(server, bank);
 server.listen(PORT, () => {
-  console.log(`Trivia Clasher ${VERSION} on :${PORT} · ${bank.questions.length} questions · storage ${store.persistent ? 'Upstash' : 'memory (set UPSTASH_REDIS_REST_URL/TOKEN to keep sync data)'}`);
+  console.log(`Beat the Clock Trivia ${VERSION} on :${PORT} · ${bank.questions.length} questions · storage ${store.persistent ? 'Upstash' : 'memory (set UPSTASH_REDIS_REST_URL/TOKEN to keep sync data)'}`);
 });

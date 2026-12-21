@@ -36,10 +36,10 @@ class GameSession: ObservableObject, Identifiable {
 
     var isHost: Bool { view?.room.hostId == myId }
     var me: MemberView? { view?.members.first { $0.id == myId } }
-    var title: String { "Trivia Clasher" }
+    var title: String { "Beat the Clock Trivia" }
     /// True when this device runs the authoritative engine.
     var isAuthority: Bool { false }
-    /// True when the match runs on the Trivia Clasher server (players anywhere, app or website).
+    /// True when the match runs on the Beat the Clock Trivia server (players anywhere, app or website).
     var isOnline: Bool { false }
     /// A web link that opens this room (online rooms only).
     var shareLink: URL? { nil }

@@ -17,8 +17,8 @@ struct LobbyView: View {
     private var joinLink: String { session.shareLink?.absoluteString ?? "triviaclash://join?code=\(view.room.code)" }
     private var shareText: String {
         session.isOnline
-            ? "Join my Trivia Clasher game! Open \(joinLink) or, in the app, tap Join and enter code \(view.room.code)."
-            : "Join my Trivia Clasher game! Open the app, tap Join and enter code \(view.room.code). Link: \(joinLink)"
+            ? "Join my Beat the Clock Trivia game! Open \(joinLink) or, in the app, tap Join and enter code \(view.room.code)."
+            : "Join my Beat the Clock Trivia game! Open the app, tap Join and enter code \(view.room.code). Link: \(joinLink)"
     }
 
     var body: some View {
@@ -70,7 +70,7 @@ struct LobbyView: View {
                         .accessibilityLabel("Room code \(view.room.code.map(String.init).joined(separator: " "))")
                     Text(session.isOnline
                          ? "Friends anywhere: Join in the app, or scan the QR code to play on the website."
-                         : "Friends nearby: open Trivia Clasher › Join, or scan the QR code with the Camera.")
+                         : "Friends nearby: open Beat the Clock Trivia › Join, or scan the QR code with the Camera.")
                         .font(.footnote)
                         .foregroundStyle(Theme.inkMuted)
                     HStack(spacing: 10) {
@@ -284,7 +284,7 @@ struct LobbyView: View {
             Text(view.room.code).font(.system(size: 40, weight: .black, design: .monospaced)).tracking(6)
                 .foregroundStyle(Theme.voltInk)
             Text(session.isOnline ? "Opens the game on the website. Players with the app can type the code in Join."
-                                  : "Players must be nearby and have Trivia Clasher installed.")
+                                  : "Players must be nearby and have Beat the Clock Trivia installed.")
                 .font(.footnote).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center)
             Button("Done") { showQR = false }.buttonStyle(.secondary).frame(maxWidth: 200)
         }

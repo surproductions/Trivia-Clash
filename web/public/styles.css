@@ -1,4 +1,4 @@
-/* Trivia Clasher website. Colours match the app's themes (ios/TriviaClash/Design/Theme.swift):
+/* Beat the Clock Trivia website. Colours match the app's themes (ios/TriviaClash/Design/Theme.swift):
    Classic, Colorful, Midnight, Sand, each light and dark. Status colours never change. */
 
 :root {
@@ -97,10 +97,10 @@ a { color: var(--accent-ink); }
 p { margin: 0; line-height: 1.45; }
 
 /* Wordmark */
-.wordmark { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 900; font-stretch: 125%; font-size: 26px; letter-spacing: -.01em; white-space: nowrap; }
+.wordmark { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 900; font-stretch: 125%; font-size: 20px; letter-spacing: -.01em; white-space: nowrap; }
 .wordmark .bar { width: 6px; align-self: stretch; margin: 2px 0; background: var(--accent); border-radius: 1px; transform: rotate(14deg); animation: bar-in .7s .15s var(--spring) backwards; transform-origin: bottom; }
 .wordmark .b { color: var(--accent-ink); }
-.wordmark.big { font-size: clamp(30px, 9vw, 44px); }
+.wordmark.big { font-size: clamp(20px, 6vw, 40px); }
 @keyframes bar-in { from { transform: rotate(-20deg) scaleY(.1); } }
 
 /* Cards */
