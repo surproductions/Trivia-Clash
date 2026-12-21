@@ -27,6 +27,8 @@ final class AppStoreScreenshots: XCTestCase {
 
     func testCaptureScreenshots() throws {
         onboard()
+        shot("debug-after-onboarding")
+        dumpTree("after-onboarding")
 
         // Solo match.
         tap(app.buttons["Solo. Play now. Beat your best score. Works offline."], "Solo card")
@@ -98,14 +100,25 @@ final class AppStoreScreenshots: XCTestCase {
         let badge = app.buttons["Badge 3"]
         if badge.exists { badge.tap() }
         let play = app.buttons["Let's play"]
-        if app.keyboards.count > 0 { app.keyboards.buttons["Return"].firstMatch.tap() }
+        // Dismiss the keyboard by dragging the form, then press the button.
+        if app.keyboards.count > 0 { app.swipeDown() }
+        if app.keyboards.count > 0 { app.keyboards.buttons.element(boundBy: app.keyboards.buttons.count - 1).tap() }
         scrollTo(play)
         tap(play, "Let's play")
+        _ = app.buttons["Solo. Play now. Beat your best score. Works offline."].waitForExistence(timeout: 10)
     }
 
     private func tap(_ element: XCUIElement, _ name: String) {
-        XCTAssertTrue(element.waitForExistence(timeout: 15), "\(name) not found")
-        if element.exists { element.tap() }
+        let found = element.waitForExistence(timeout: 15)
+        XCTAssertTrue(found, "\(name) not found")
+        if found { element.tap() } else { shot("debug-missing-\(name)"); dumpTree("missing-\(name)") }
+    }
+
+    private func dumpTree(_ name: String) {
+        let attachment = XCTAttachment(string: app.debugDescription)
+        attachment.name = "tree-\(name)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     private func scrollTo(_ element: XCUIElement) {
