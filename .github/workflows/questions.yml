@@ -3,7 +3,8 @@ name: Question bank
 on:
   push:
     paths: ["questions/**", "scripts/questions.py", "scripts/test_questions.py", "scripts/check_sources.py",
-            "ios/TriviaClash/Resources/questions.bin", ".github/workflows/questions.yml"]
+            "ios/TriviaClash/Resources/questions.bin", "web/data/questions.json",
+            ".github/workflows/questions.yml"]
   pull_request:
   workflow_dispatch:
 

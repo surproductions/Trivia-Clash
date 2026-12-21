@@ -1,14 +1,14 @@
 # Trivia Clasher
 
-A fast, original trivia party game for iPhone. Every question has a strict **10-second** window, which leaves little time to look an answer up. Play solo, or host a game that friends nearby join from their own phones with a 5-letter room code: free-for-all or team battle, up to 12 players.
+A fast, original trivia party game for iPhone. Every question has a strict **10-second** window, which leaves little time to look an answer up. Play solo, or host a game that friends join from their own phones with a 5-letter room code (nearby, or online with players in the app and on the website): free-for-all or team battle, up to 12 players.
 
 | | |
 |---|---|
 | Platform | iPhone, iOS 17+, SwiftUI |
-| Modes | Solo (offline) · Nearby free-for-all · Nearby team battle |
+| Modes | Solo (offline) · Free-for-all · Team battle, nearby or online |
 | Questions | 4,908 original questions in 16 categories, at least 300 each ([stats](docs/QUESTION_STATS.md)) |
 | Multiplayer | Apple Multipeer Connectivity (Wi-Fi / Bluetooth, encrypted). The host's phone is the referee |
-| Online play | Supabase backend designed and partly deployed; not yet enabled in the app ([status](docs/BACKEND.md)) |
+| Online play | Node server on Render (`web/`): online rooms shared by the app and the website, plus sync of name, badge and stats with a link code ([details](docs/ONLINE.md)) |
 
 ## What's in the box
 
@@ -20,7 +20,8 @@ A fast, original trivia party game for iPhone. Every question has a strict **10-
 - **Results**: per-question reveal with explanation and source, live standings, final podium, accuracy, fastest answer, best streak, team contributions, rematch.
 - **Themes**: Classic (navy and electric lime), Colorful (a colour for every mode, category and answer letter), Midnight and Sand, each in light and dark (Settings → Theme). Right/wrong colours are the same in every theme. Colours live in `ios/TriviaClash/Design/Theme.swift` (`Look`, `Palette`).
 - **Polish**: dark and light appearance, Dynamic Type, VoiceOver labels, Reduce Motion support, original sound effects and haptics (each can be turned off).
-- **Privacy**: guest identity only, no accounts, ads or tracking. All data stays on the device.
+- **Website and sync**: the same game in a browser (`web/`), joining the same online rooms as the app. Link the app and the website with a one-time code to keep one name, badge and set of stats ([docs/ONLINE.md](docs/ONLINE.md)).
+- **Privacy**: guest identity only, no accounts, ads or tracking. Data stays on the device unless you turn on sync.
 
 ## Repository layout
 
@@ -28,7 +29,8 @@ A fast, original trivia party game for iPhone. Every question has a strict **10-
 ios/                 SwiftUI app (XcodeGen spec in ios/project.yml) and unit tests
 questions/           question bank source (one JSON file per category)
 scripts/             question validator/builder, asset generator, App Store Connect helper
-database/            Supabase schema, engine and API migrations + generated seed (online mode)
+web/                 website + online game and sync server (Node, Express, WebSockets; deployed with render.yaml)
+database/            earlier Supabase design for online play (not used; see docs/BACKEND.md)
 docs/                architecture, scoring, anti-cheat, testing, release and App Store notes
 .github/workflows/   CI: question validation; iOS test → archive → IPA → TestFlight → GitHub release
 ```
@@ -79,6 +81,7 @@ Required repository secrets: `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `AS
 - [Fair play and anti-cheat](docs/ANTI_CHEAT.md)
 - [Testing](docs/TESTING.md)
 - [Questions](docs/QUESTIONS.md)
-- [Online backend (Supabase)](docs/BACKEND.md)
+- [Online play, website and sync](docs/ONLINE.md)
+- [Earlier Supabase design](docs/BACKEND.md)
 - [Release and TestFlight](docs/RELEASE.md)
 - [App Store submission kit](docs/APP_STORE.md)

@@ -161,9 +161,16 @@ struct SoloSetupView: View {
     }
 }
 
+/// Where a hosted room runs: on this phone for players nearby, or on the
+/// Trivia Clasher server for players anywhere (app or website).
+enum HostPlace: String, Hashable {
+    case nearby, online
+}
+
 struct HostSetupView: View {
     @EnvironmentObject private var app: AppState
     @State private var mode: GameMode = .ffa
+    @AppStorage("tc.hostPlace") private var place: HostPlace = .nearby
     @State private var settings = MatchSettings()
     @State private var loaded = false
 
@@ -171,10 +178,25 @@ struct HostSetupView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Text("Host a game").font(.display(.largeTitle)).foregroundStyle(Theme.ink)
+                if TriviaServer.isConfigured {
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionLabel(text: "Where")
+                        SegmentedSwitch(selection: $place,
+                                        options: [(value: HostPlace.nearby, label: "Nearby"),
+                                                  (value: HostPlace.online, label: "Online")])
+                    }
+                }
                 Panel {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("Players join from their own phones nearby (Wi-Fi or Bluetooth). Keep the app open while you host.",
-                              systemImage: "dot.radiowaves.left.and.right")
+                        if isOnline {
+                            Label("Friends join from anywhere: in the Trivia Clasher app or on the website, with the room code.",
+                                  systemImage: "globe")
+                            Label("Needs an internet connection. If the server has been quiet, opening the room can take up to a minute.",
+                                  systemImage: "wifi")
+                        } else {
+                            Label("Players join from their own phones nearby (Wi-Fi or Bluetooth). Keep the app open while you host.",
+                                  systemImage: "dot.radiowaves.left.and.right")
+                        }
                         Label("Up to 12 players.", systemImage: "person.3.fill")
                     }
                     .font(.footnote)
@@ -187,7 +209,13 @@ struct HostSetupView: View {
                                               (value: GameMode.teams, label: GameMode.teams.title)])
                 }
                 MatchSettingsForm(settings: $settings, mode: mode, bank: app.bank, showTeams: mode == .teams)
-                Button("Open room") { app.host(mode: mode, settings: settings.sanitized(for: mode)) }
+                Button(isOnline ? "Open online room" : "Open room") {
+                    if isOnline {
+                        app.hostOnline(mode: mode, settings: settings.sanitized(for: mode))
+                    } else {
+                        app.host(mode: mode, settings: settings.sanitized(for: mode))
+                    }
+                }
                     .buttonStyle(.primary)
                     .disabled((app.bank?.available(for: settings) ?? 0) < 3)
             }
@@ -201,6 +229,8 @@ struct HostSetupView: View {
             settings = app.store.lastPartySettings.sanitized(for: .ffa)
         }
     }
+
+    private var isOnline: Bool { TriviaServer.isConfigured && place == .online }
 }
 
 struct JoinView: View {
@@ -300,18 +330,31 @@ struct JoinView: View {
         }
     }
 
+    /// Looks for the code nearby and online at the same time; whichever has it wins.
     private func joinByCode() {
         guard RoomCode.isValid(normalized) else { return }
         codeFocused = false
         if let room = browser.room(withCode: normalized) {
             join(room)
-        } else {
-            waitingForCode = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
-                if waitingForCode {
+            return
+        }
+        waitingForCode = true
+        let code = normalized
+        if TriviaServer.isConfigured {
+            Task { @MainActor in
+                if await TriviaServer.roomExists(code) == true, waitingForCode, normalized == code {
                     waitingForCode = false
-                    browser.error = "No room with code \(normalized) found nearby. Check the code and that you're near the host."
+                    browser.error = nil
+                    app.joinOnline(code: code)
                 }
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
+            if waitingForCode {
+                waitingForCode = false
+                browser.error = TriviaServer.isConfigured
+                    ? "No room with code \(code) found nearby or online. Check the code."
+                    : "No room with code \(code) found nearby. Check the code and that you're near the host."
             }
         }
     }

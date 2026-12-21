@@ -13,7 +13,7 @@ struct OnboardingView: View {
                       text: "Every question closes after 10 seconds — too fast to search the web or ask an assistant. Speed earns bonus points.")
                     .tag(0)
                 pitch(symbol: "person.3.fill", title: "Play solo or\nwith the room.",
-                      text: "Practise alone, or host a game and friends nearby join on their own phones with a 5-letter code. Free-for-all or teams.")
+                      text: "Practise alone, or host a game and friends join on their own phones with a 5-letter code — nearby, online, or on the website. Free-for-all or teams.")
                     .tag(1)
                 ProfileEditor(title: "Pick your name", buttonTitle: "Let's play") { name, avatar in
                     app.saveProfile(name: name, avatar: avatar)

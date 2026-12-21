@@ -47,6 +47,9 @@ targets:
         NSBonjourServices:
           - _tclash._tcp
           - _tclash._udp
+        # The online game and sync server (web/, hosted on Render). Change TC_SERVER_URL below
+        # if Render gave the service a different address; leave it empty to hide online play.
+        TCServerURL: $(TC_SERVER_URL)
         CFBundleURLTypes:
           - CFBundleURLName: com.surproductions.triviaclash
             CFBundleURLSchemes:
@@ -54,6 +57,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.surproductions.triviaclash
+        TC_SERVER_URL: https://trivia-clasher.onrender.com
         PRODUCT_NAME: TriviaClash
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

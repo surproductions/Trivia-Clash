@@ -144,8 +144,15 @@ final class LocalStore {
         set { save(newValue, "tc.partySettings") }
     }
 
+    /// When the name or badge was last changed here (the newest change wins across linked devices).
+    var profileChangedAt: Date? {
+        get { defaults.object(forKey: "tc.profileAt") as? Date }
+        set { defaults.set(newValue, forKey: "tc.profileAt") }
+    }
+
     func eraseAll() {
-        for key in ["tc.profile", "tc.preferences", "tc.stats", "tc.seen", "tc.soloSettings", "tc.partySettings"] {
+        for key in ["tc.profile", "tc.preferences", "tc.stats", "tc.seen", "tc.soloSettings", "tc.partySettings",
+                    "tc.profileAt", "tc.syncToken", "tc.syncPlayer"] {
             defaults.removeObject(forKey: key)
         }
     }

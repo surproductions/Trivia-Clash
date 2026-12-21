@@ -20,3 +20,5 @@ ios/TriviaClash.xcodeproj/
 node_modules/
 __pycache__/
 questions/_staging/
+# Website (web/)
+web/data/store.json

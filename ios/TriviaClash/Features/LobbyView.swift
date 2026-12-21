@@ -13,7 +13,13 @@ struct LobbyView: View {
 
     private var me: MemberView? { view.members.first { $0.id == view.me } }
     private var isHost: Bool { view.room.hostId == view.me }
-    private var joinLink: String { "triviaclash://join?code=\(view.room.code)" }
+    /// Online rooms share a web link (opens on any phone or computer); nearby rooms the app link.
+    private var joinLink: String { session.shareLink?.absoluteString ?? "triviaclash://join?code=\(view.room.code)" }
+    private var shareText: String {
+        session.isOnline
+            ? "Join my Trivia Clasher game! Open \(joinLink) or, in the app, tap Join and enter code \(view.room.code)."
+            : "Join my Trivia Clasher game! Open the app, tap Join and enter code \(view.room.code). Link: \(joinLink)"
+    }
 
     var body: some View {
         ScrollView {
@@ -43,6 +49,9 @@ struct LobbyView: View {
             }
             .foregroundStyle(Theme.ink)
             Spacer()
+            if session.isOnline {
+                Label("Online", systemImage: "globe").font(.label(.subheadline)).foregroundStyle(Theme.inkMuted)
+            }
             Text(view.room.mode.title).font(.label(.subheadline)).foregroundStyle(Theme.inkMuted)
         }
     }
@@ -59,11 +68,13 @@ struct LobbyView: View {
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
                         .accessibilityLabel("Room code \(view.room.code.map(String.init).joined(separator: " "))")
-                    Text("Friends nearby: open Trivia Clasher › Join, or scan the QR code with the Camera.")
+                    Text(session.isOnline
+                         ? "Friends anywhere: Join in the app, or scan the QR code to play on the website."
+                         : "Friends nearby: open Trivia Clasher › Join, or scan the QR code with the Camera.")
                         .font(.footnote)
                         .foregroundStyle(Theme.inkMuted)
                     HStack(spacing: 10) {
-                        ShareLink(item: "Join my Trivia Clasher game! Open the app, tap Join and enter code \(view.room.code). Link: \(joinLink)") {
+                        ShareLink(item: shareText) {
                             Label("Share", systemImage: "square.and.arrow.up")
                         }
                         Button { showQR = true } label: { Label("QR", systemImage: "qrcode") }
@@ -272,7 +283,8 @@ struct LobbyView: View {
             QRCodeView(text: joinLink).frame(maxWidth: 280)
             Text(view.room.code).font(.system(size: 40, weight: .black, design: .monospaced)).tracking(6)
                 .foregroundStyle(Theme.voltInk)
-            Text("Players must be nearby and have Trivia Clasher installed.")
+            Text(session.isOnline ? "Opens the game on the website. Players with the app can type the code in Join."
+                                  : "Players must be nearby and have Trivia Clasher installed.")
                 .font(.footnote).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center)
             Button("Done") { showQR = false }.buttonStyle(.secondary).frame(maxWidth: 200)
         }

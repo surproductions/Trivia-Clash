@@ -1,5 +1,7 @@
 # Online backend (Supabase): status and setup
 
+> **Superseded.** Online play now runs on the Trivia Clasher server in `web/` (see [ONLINE.md](ONLINE.md)). This page describes an earlier design that was never enabled.
+
 Online room-code play over the internet is **designed but not yet enabled in the app**. The shipped app plays solo offline and multiplayer over the local network only.
 
 ## Status

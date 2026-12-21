@@ -1,0 +1,22 @@
+# Render blueprint for the Trivia Clasher website and online game server.
+# Render → New → Blueprint → pick this repository. Free plan: the server sleeps after
+# 15 minutes without visitors and takes about a minute to wake up.
+services:
+  - type: web
+    name: trivia-clasher
+    runtime: node
+    plan: free
+    rootDir: web
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Upstash Redis (free) keeps sync data (names, badges, stats, link codes) across
+      # restarts. Without it, sync data lives in memory and is lost when the server sleeps.
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false

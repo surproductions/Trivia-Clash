@@ -228,6 +228,8 @@ struct RoundView: Codable, Equatable {
     var answeredCount: Int
     var myChoice: Int?
     var closed: Bool
+    /// The question's id. Sent by the online server so the app can avoid repeats; nil from nearby hosts.
+    var qid: String? = nil
 }
 
 struct RevealView: Codable, Equatable {

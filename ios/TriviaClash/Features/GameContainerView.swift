@@ -21,7 +21,7 @@ struct GameContainerView: View {
                 } else if case .lost(let reason) = session.connection {
                     ClosedView(message: reason) { app.endSession() }
                 } else {
-                    ConnectingView { app.endSession() }
+                    ConnectingView(online: session.isOnline) { app.endSession() }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -80,13 +80,23 @@ struct GameContainerView: View {
 }
 
 struct ConnectingView: View {
+    var online = false
     let cancel: () -> Void
+    @State private var slow = false
+
     var body: some View {
         VStack(spacing: 18) {
             ProgressView().controlSize(.large).tint(Theme.voltInk)
-            Text("Joining room…").font(.display(.title3)).foregroundStyle(Theme.ink)
-            Text("Stay close to the host. This usually takes a few seconds.")
+            Text(online ? "Connecting…" : "Joining room…").font(.display(.title3)).foregroundStyle(Theme.ink)
+            Text(online
+                 ? (slow ? "Waking up the game server. After a quiet spell this can take up to a minute."
+                         : "This usually takes a second.")
+                 : "Stay close to the host. This usually takes a few seconds.")
                 .font(.subheadline).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center)
+                .task {
+                    try? await Task.sleep(nanoseconds: 4_000_000_000)
+                    withAnimation(.clash) { slow = true }
+                }
             Button("Cancel", action: cancel).buttonStyle(.secondary).frame(maxWidth: 200)
         }
         .padding(Theme.gutter)
@@ -152,6 +162,7 @@ struct MatchHeader: View {
     private var leaveMessage: String {
         if view.room.mode == .solo { return "Your progress in this game will be lost." }
         if session.isAuthority { return "You're the host. Leaving ends the game for everyone nearby." }
+        if session.isOnline && session.isHost { return "Someone else in the room becomes the host. You can rejoin with the same code." }
         return "You can rejoin with the same code while the game is running."
     }
 }

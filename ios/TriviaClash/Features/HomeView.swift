@@ -16,7 +16,7 @@ struct HomeView: View {
                     soloCard.riseIn(1)
                     HStack(spacing: 12) {
                         modeCard(route: .host, tint: 1, symbol: "dot.radiowaves.left.and.right", title: "Host",
-                                 subtitle: "Friends nearby join with your code")
+                                 subtitle: "Friends join with your code")
                         modeCard(route: .join, tint: 2, symbol: "qrcode.viewfinder", title: "Join",
                                  subtitle: "Enter a code or pick a room")
                     }
@@ -93,7 +93,7 @@ struct HomeView: View {
                         .font(.subheadline)
                         .opacity(0.8)
                     HStack {
-                        if let best = app.stats.bestScores["10"] {
+                        if let best = app.displayStats.bestScores["10"] {
                             Label("Best \(Format.points(best))", systemImage: "trophy.fill")
                                 .font(.label(.footnote))
                                 .padding(.horizontal, 10).padding(.vertical, 6)
@@ -152,7 +152,7 @@ struct HomeView: View {
     }
 
     private var statsStrip: some View {
-        let s = app.stats
+        let s = app.displayStats
         return VStack(alignment: .leading, spacing: 10) {
             SectionLabel(text: "Your record")
             HStack(spacing: 10) {

@@ -14,7 +14,10 @@ struct TriviaClashApp: App {
                 .onOpenURL { app.handle(url: $0) }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { app.session?.resume() }
+            if phase == .active {
+                app.session?.resume()
+                app.refreshSync()
+            }
         }
     }
 }

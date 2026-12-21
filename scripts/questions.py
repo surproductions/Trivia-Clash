@@ -7,6 +7,7 @@
                                    ios/TriviaClash/Resources/questions.bin  (AES-GCM encrypted bundle)
                                    database/seed/questions.sql               (upsert for the online backend)
                                    docs/QUESTION_STATS.md
+                                   web/data/questions.json                   (plain file for the online server)
   questions.py check-bundle      verify the committed bundle matches questions/ (used by CI)
 
 Source files use a compact row format:
@@ -30,6 +31,9 @@ BUNDLE = ROOT / "ios" / "TriviaClash" / "Resources" / "questions.bin"
 SWIFT_KEY = ROOT / "ios" / "TriviaClash" / "Engine" / "BundleKey.swift"
 SEED = ROOT / "database" / "seed" / "questions.sql"
 STATS = ROOT / "docs" / "QUESTION_STATS.md"
+# Plain question file for the online server (web/). Only the server reads it;
+# it is never served to browsers, which only ever see the current question.
+WEB = ROOT / "web" / "data" / "questions.json"
 KEY_FILE = QDIR / "bundle_key.hex"
 
 CATEGORIES = {
@@ -245,6 +249,8 @@ def main() -> int:
         SEED.parent.mkdir(parents=True, exist_ok=True)
         SEED.write_text(seed_sql(questions), encoding="utf-8")
         STATS.write_text(stats_md(questions), encoding="utf-8")
+        WEB.parent.mkdir(parents=True, exist_ok=True)
+        WEB.write_bytes(payload)
         print(f"Built {BUNDLE.relative_to(ROOT)} ({BUNDLE.stat().st_size} bytes), "
               f"{SEED.relative_to(ROOT)}, {STATS.relative_to(ROOT)} from {len(questions)} questions")
     elif cmd == "check-bundle":
@@ -253,6 +259,9 @@ def main() -> int:
             return 1
         if decrypt(BUNDLE.read_bytes()) != bundle_payload(questions):
             print("bundle is out of date; run scripts/questions.py build and commit the result")
+            return 1
+        if not WEB.exists() or WEB.read_bytes() != bundle_payload(questions):
+            print("web/data/questions.json is out of date; run scripts/questions.py build and commit the result")
             return 1
         print("bundle up to date")
     else:

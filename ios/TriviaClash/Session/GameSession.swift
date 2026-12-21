@@ -39,6 +39,10 @@ class GameSession: ObservableObject, Identifiable {
     var title: String { "Trivia Clasher" }
     /// True when this device runs the authoritative engine.
     var isAuthority: Bool { false }
+    /// True when the match runs on the Trivia Clasher server (players anywhere, app or website).
+    var isOnline: Bool { false }
+    /// A web link that opens this room (online rooms only).
+    var shareLink: URL? { nil }
 
     /// Accept a new authoritative view received at local time `receivedAt`.
     func apply(_ newView: PlayerView, receivedAt: Int64) {

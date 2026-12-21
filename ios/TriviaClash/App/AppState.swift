@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import UIKit
 
@@ -18,7 +19,10 @@ final class AppState: ObservableObject {
     @Published var showJoin = false
 
     let store: LocalStore
+    /// Linking with the website (optional; off until the player turns it on).
+    let sync = SyncService()
     private var recordedMatches = Set<String>()
+    private var syncChanges: AnyCancellable?
 
     init(store: LocalStore = .shared) {
         self.store = store
@@ -27,6 +31,9 @@ final class AppState: ObservableObject {
         stats = store.stats
         applyPreferences()
         loadBank()
+        // Linked totals and the shared name redraw the screens that show them.
+        syncChanges = sync.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+        refreshSync()
     }
 
     private func applyPreferences() {
@@ -55,11 +62,43 @@ final class AppState: ObservableObject {
         let updated = Profile(id: profile?.id ?? UUID().uuidString, name: clean, avatar: avatar)
         profile = updated
         store.profile = updated
+        let at = Date()
+        store.profileChangedAt = at
+        Task { await sync.push(profile: updated, at: at) }
+    }
+
+    /// Stats to show: every linked device added together when sync is on.
+    var displayStats: SoloStats { sync.player?.totals ?? stats }
+
+    /// Reads the shared name, badge and totals. The newest name or badge wins,
+    /// whichever device changed it.
+    func refreshSync() {
+        guard sync.isOn else { return }
+        Task { @MainActor in
+            guard let player = await sync.refresh(), let profile else { return }
+            let local = store.profileChangedAt?.timeIntervalSince1970 ?? 0
+            let remote = player.profileAt / 1000
+            if remote > local, player.name != profile.name || player.avatar != profile.avatar {
+                adoptShared(player)
+            } else if local > remote {
+                await sync.push(profile: profile, at: store.profileChangedAt ?? Date())
+            }
+            objectWillChange.send()
+        }
+    }
+
+    /// Takes the name and badge of a linked player (after typing a link code).
+    func adoptShared(_ player: SyncPlayer) {
+        let updated = Profile(id: profile?.id ?? UUID().uuidString, name: player.name, avatar: player.avatar)
+        profile = updated
+        store.profile = updated
+        store.profileChangedAt = Date(timeIntervalSince1970: player.profileAt / 1000)
     }
 
     func resetAllData() {
         session?.leave()
         session = nil
+        if sync.isOn { Task { await sync.stop() } }
         store.eraseAll()
         profile = nil
         preferences = Preferences()
@@ -82,6 +121,20 @@ final class AppState: ObservableObject {
         session = NearbyHostSession(profile: profile, mode: mode, settings: settings, bank: bank, seen: seenSet)
     }
 
+    /// Opens a room on the Trivia Clasher server: friends join from anywhere,
+    /// in the app or on the website.
+    func hostOnline(mode: GameMode, settings: MatchSettings) {
+        guard let profile else { return }
+        store.lastPartySettings = settings
+        session = OnlineSession(profile: profile, create: (mode: mode, settings: settings),
+                                seen: Array(store.seenQuestions.suffix(300)))
+    }
+
+    func joinOnline(code: String) {
+        guard let profile else { return }
+        session = OnlineSession(profile: profile, code: code, seen: Array(store.seenQuestions.suffix(300)))
+    }
+
     func join(room: NearbyRoom, browser: NearbyBrowser) {
         guard let profile else { return }
         session = NearbyGuestSession(profile: profile, room: room, transport: browser.transport,
@@ -94,7 +147,7 @@ final class AppState: ObservableObject {
         UIApplication.shared.isIdleTimerDisabled = false
     }
 
-    /// Records a finished match once (local stats only; nothing is uploaded).
+    /// Records a finished match once. Stats stay on the phone unless sync is on.
     func record(finished view: PlayerView, session: GameSession) {
         let key = "\(view.room.id)#\(view.room.matchNo)"
         guard view.room.status == .finished, !recordedMatches.contains(key),
@@ -125,12 +178,16 @@ final class AppState: ObservableObject {
         store.stats = s
         if let engineSession = session as? EngineSession {
             store.markSeen(engineSession.engine.rounds.filter { $0.opensAt != nil }.map(\.question.id))
+        } else if let online = session as? OnlineSession {
+            store.markSeen(online.servedQuestionIds)
         }
+        Task { await sync.push(stats: s) }
     }
 
     func resetStats() {
         stats = SoloStats()
         store.stats = stats
+        Task { await sync.push(stats: SoloStats()) }
     }
 
     // MARK: Deep links
