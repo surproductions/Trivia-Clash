@@ -825,6 +825,8 @@ function settings() {
         ['tc.profile', 'tc.stats', 'tc.sync', 'tc.seen', 'tc.settings', 'tc.recorded', 'tc.prefs', 'tc.secret'].forEach(k => localStorage.removeItem(k));
         location.href = '/';
       } }, 'Delete all my data'))),
+    h('p', { class: 'muted tiny center links', style: { textAlign: 'center' } },
+      h('a', { href: '/privacy' }, 'Privacy Policy'), ' · ', h('a', { href: '/support' }, 'Support')),
     h('p', { class: 'muted tiny center', style: { textAlign: 'center' } }, `Beat the Clock Trivia for the web${meta ? ` · ${fmt(meta.questions)} questions` : ''}`));
   if (route.focus) requestAnimationFrame(() => { document.getElementById(route.focus === 'profile' ? 'your-profile' : route.focus)?.scrollIntoView({ block: 'start' }); route.focus = null; });
   return view;
