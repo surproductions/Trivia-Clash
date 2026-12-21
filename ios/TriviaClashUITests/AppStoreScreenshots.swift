@@ -31,23 +31,23 @@ final class AppStoreScreenshots: XCTestCase {
         dumpTree("after-onboarding")
 
         // Solo match.
-        tap(app.buttons["Solo. Play now. Beat your best score. Works offline."], "Solo card")
-        tap(app.buttons["Start"], "Start")
+        tap(button("Solo. Play now. Beat your best score. Works offline."), "Solo card")
+        tap(button("Start"), "Start")
 
         var tookQuestion = false
         var tookReveal = false
         for _ in 0..<12 {
-            let answer = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Answer A:'")).firstMatch
+            let answer = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Answer A:'")).firstMatch
             guard answer.waitForExistence(timeout: 15) else { break }
             sleep(2) // let the options rise in and the ring start draining
             if !tookQuestion { shot("2-question"); tookQuestion = true }
             answer.tap()
 
-            let next = app.buttons["Next question"]
-            let results = app.buttons["See results"]
+            let next = button("Next question")
+            let results = button("See results")
             _ = next.waitForExistence(timeout: 15) || results.exists
             sleep(2) // let the points roll up
-            if !tookReveal && app.staticTexts["Correct!"].exists {
+            if !tookReveal && app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Correct!")).firstMatch.exists {
                 shot("3-reveal")
                 tookReveal = true
             }
@@ -56,7 +56,7 @@ final class AppStoreScreenshots: XCTestCase {
         }
 
         // Final results with the podium.
-        let newMatch = app.buttons["New match"]
+        let newMatch = button("New match")
         if newMatch.waitForExistence(timeout: 20) {
             sleep(3) // confetti and podium settle
             shot("4-results")
@@ -64,21 +64,21 @@ final class AppStoreScreenshots: XCTestCase {
         }
 
         // Home, now with a record filled in.
-        let solo = app.buttons["Solo. Play now. Beat your best score. Works offline."]
+        let solo = button("Solo. Play now. Beat your best score. Works offline.")
         if solo.waitForExistence(timeout: 10) {
             sleep(2)
             shot("1-home")
         }
 
         // Lobby: host a nearby room.
-        let host = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Host'")).firstMatch
+        let host = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Host'")).firstMatch
         tap(host, "Host card")
-        let open = app.buttons["Open room"]
+        let open = button("Open room")
         if !open.waitForExistence(timeout: 5) {
-            app.buttons["Nearby"].firstMatch.tap()
+            if button("Nearby").exists { button("Nearby").tap() }
         }
-        scrollTo(app.buttons["Open room"])
-        tap(app.buttons["Open room"], "Open room")
+        scrollTo(button("Open room"))
+        tap(button("Open room"), "Open room")
         app.tap() // lets the interruption monitor handle a local-network prompt
         sleep(5)
         shot("5-lobby")
@@ -87,7 +87,7 @@ final class AppStoreScreenshots: XCTestCase {
     // MARK: - Helpers
 
     private func onboard() {
-        let next = app.buttons["Next"]
+        let next = button("Next")
         guard next.waitForExistence(timeout: 20) else { return } // already onboarded
         shot("0-onboarding")
         next.tap()
@@ -97,21 +97,25 @@ final class AppStoreScreenshots: XCTestCase {
             field.tap()
             field.typeText("Sam")
         }
-        let badge = app.buttons["Badge 3"]
+        let badge = button("Badge 3")
         if badge.exists { badge.tap() }
-        let play = app.buttons["Let's play"]
+        let play = button("Let's play")
         // Dismiss the keyboard by dragging the form, then press the button.
         if app.keyboards.count > 0 { app.swipeDown() }
         if app.keyboards.count > 0 { app.keyboards.buttons.element(boundBy: app.keyboards.buttons.count - 1).tap() }
         scrollTo(play)
         tap(play, "Let's play")
-        _ = app.buttons["Solo. Play now. Beat your best score. Works offline."].waitForExistence(timeout: 10)
+        _ = button("Solo. Play now. Beat your best score. Works offline.").waitForExistence(timeout: 10)
     }
 
     private func tap(_ element: XCUIElement, _ name: String) {
         let found = element.waitForExistence(timeout: 15)
         XCTAssertTrue(found, "\(name) not found")
         if found { element.tap() } else { shot("debug-missing-\(name)"); dumpTree("missing-\(name)") }
+    }
+
+    private func button(_ label: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
     }
 
     private func dumpTree(_ name: String) {

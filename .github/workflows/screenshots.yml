@@ -90,6 +90,7 @@ jobs:
               print("no manifest", e); manifest = []
           for test in manifest:
               for a in test.get("attachments", []):
+                  if not a["exportedFileName"].endswith(".png"): continue
                   src = os.path.join(att, a["exportedFileName"])
                   name = a.get("suggestedHumanReadableName") or a["exportedFileName"]
                   name = name.replace(" ", "_")
