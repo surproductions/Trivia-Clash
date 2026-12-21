@@ -1,0 +1,78 @@
+name: App Store screenshots
+
+# Plays a solo match and opens a lobby on iPhone simulators, saving screenshots
+# at App Store sizes. Run by hand from the Actions tab.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ["iPhone 17 Pro", "iPhone 17 Pro Max"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          brew install xcodegen >/dev/null
+          cd ios && xcodegen generate
+
+      - name: Boot simulator
+        run: |
+          xcrun simctl list devices available | grep -E "iPhone 1[6-9] Pro" || true
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          want='${{ matrix.device }}'
+          d=json.load(sys.stdin)['devices']
+          ios=sorted([k for k in d if 'iOS' in k], key=lambda k:[int(x) for x in k.split('iOS-')[-1].split('-')])
+          for k in reversed(ios):
+              m=[x for x in d[k] if x['name']==want]
+              if m: print(m[0]['udid']); break
+          ")
+          [ -n "$UDID" ] || { echo "::error::No simulator named ${{ matrix.device }}"; exit 1; }
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance dark
+          xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active \
+            --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+
+      - name: Capture
+        run: |
+          SLUG=$(echo "${{ matrix.device }}" | tr ' ' '-' )
+          OUT="$RUNNER_TEMP/shots/$SLUG"
+          mkdir -p "$OUT"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+          echo "SLUG=$SLUG" >> "$GITHUB_ENV"
+          set -o pipefail
+          TEST_RUNNER_SHOT_DIR="$OUT" xcodebuild test -project ios/TriviaClash.xcodeproj -scheme Screenshots \
+            -destination "id=$UDID" -resultBundlePath "$RUNNER_TEMP/shots.xcresult" CODE_SIGNING_ALLOWED=NO \
+            | grep -E "error:|Test Case|XCTAssert|TEST (SUCCEEDED|FAILED)" || true
+          # Fallback: pull the attachments out of the result bundle.
+          if [ -z "$(ls -A "$OUT" 2>/dev/null)" ]; then
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/shots.xcresult" --output-path "$OUT" || true
+          fi
+          ls -la "$OUT"
+          for f in "$OUT"/*.png; do sips -g pixelWidth -g pixelHeight "$f" | tail -2; done
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ env.SLUG }}
+          path: ${{ env.OUT }}
+
+      - name: Publish to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view appstore-screenshots >/dev/null 2>&1 || gh release create appstore-screenshots --prerelease --latest=false --title "App Store screenshots (raw)" --notes "Simulator captures for the App Store listing."
+          cd "$OUT"
+          for f in *.png; do cp "$f" "$SLUG-$f"; gh release upload appstore-screenshots "$SLUG-$f" --clobber; done

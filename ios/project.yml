@@ -75,7 +75,28 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.surproductions.triviaclash.tests
+  TriviaClashUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: TriviaClashUITests
+    dependencies:
+      - target: TriviaClash
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.surproductions.triviaclash.uitests
+        TEST_TARGET_NAME: TriviaClash
 schemes:
+  Screenshots:
+    build:
+      targets:
+        TriviaClash: all
+        TriviaClashUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - TriviaClashUITests
   TriviaClash:
     build:
       targets:
