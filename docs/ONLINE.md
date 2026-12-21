@@ -12,7 +12,7 @@ Nearby play in the app (Multipeer Connectivity) is unchanged and needs no intern
 
 1. Render → **New → Blueprint**, pick this repository. `render.yaml` creates the web service `trivia-clasher` (free plan, `web/` folder, `node server.js`, health check `/healthz`). Every push to the branch Render watches deploys it.
 2. Optional but recommended: create a free Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` on the service. Without them, sync data (linked devices, shared stats) is kept in memory and is lost whenever the free server sleeps. Keys are prefixed `tc:`, so a database shared with another app is fine.
-3. If Render gives the service another address than `https://trivia-clasher.onrender.com`, change `TC_SERVER_URL` in `ios/project.yml` and rebuild the app. An empty value hides online play and sync in the app.
+3. The service runs at `https://trivia-clash-bykk.onrender.com`. If that address ever changes, change `TC_SERVER_URL` in `ios/project.yml` and rebuild the app. An empty value hides online play and sync in the app.
 
 The free plan sleeps after 15 minutes without visitors; the first visit then takes up to a minute. The website and the app both say "Waking up the game server" while that happens. Rooms live in the server's memory, so a deploy or restart ends running games.
 
