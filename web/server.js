@@ -15,7 +15,7 @@ const rooms = require('./lib/rooms');
 const sync = require('./lib/sync');
 const store = require('./lib/store');
 
-const VERSION = '2026-12-21.1';
+const VERSION = '2026-12-21.2';
 const PORT = process.env.PORT || 3000;
 
 const bank = new QuestionBank(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'questions.json'), 'utf8')));

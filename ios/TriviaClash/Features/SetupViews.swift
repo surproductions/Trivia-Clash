@@ -324,7 +324,8 @@ struct JoinView: View {
                 joinByCode()
             }
         }
-        .onDisappear { if app.session == nil { browser.stop() } }
+        // A nearby guest keeps using the browser's connection; otherwise stop searching.
+        .onDisappear { if !(app.session is NearbyGuestSession) { browser.stop() } }
         .onChange(of: browser.rooms) { _, _ in
             if waitingForCode, let room = browser.room(withCode: normalized) { join(room) }
         }

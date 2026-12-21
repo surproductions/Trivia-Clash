@@ -77,8 +77,33 @@ async function api(method, p, body, token) {
     assert.equal(rv.distribution.reduce((a, b) => a + b, 0), 2);
     assert.ok(host.view.members.every(m => m.answered === 1));
     console.log('match: ok', code, 'host', rv.my.correct ? 'right' : 'wrong', rv.my.points);
+
+    // Rejoin after a dropped connection keeps the seat and score (same seat secret)
+    let second, rejoined;
+    const scoreBefore = guest.view.members.find(m => m.id === guest.id).score;
+    guest.ws.terminate();
+    await host.until(c => c.view.members.find(m => m.id === guest.id).connected === false);
+    rejoined = client('GuestAgain'); rejoined.id = guest.id; rejoined.secret = guest.secret; await rejoined.open;
+    rejoined.send({ t: 'hello', v: 1, playerId: rejoined.id, secret: rejoined.secret, name: 'Guest', avatar: 2, seen: [], code });
+    await rejoined.until(c => c.view && c.msgs.some(m => m.t === 'welcome'));
+    assert.equal(rejoined.view.members.find(m => m.id === guest.id).score, scoreBefore);
+    await host.until(c => c.view.members.find(m => m.id === guest.id).connected === true);
+
+    // Opening the game in a second window takes the seat; the first is told why
+    second = client('GuestWindow2'); second.id = guest.id; second.secret = guest.secret; await second.open;
+    second.send({ t: 'hello', v: 1, playerId: second.id, secret: second.secret, name: 'Guest', avatar: 2, seen: [], code });
+    await rejoined.until(c => c.msgs.some(m => m.t === 'closed'));
+    await second.until(c => c.msgs.some(m => m.t === 'welcome'));
+    assert.equal(host.view.members.find(m => m.id === guest.id).connected, true);
+    console.log('rejoin: ok');
     host.send({ t: 'leave', endForAll: true });
-    await guest.until(c => c.msgs.some(m => m.t === 'closed'));
+    await wait(300);
+    const late = client('Late'); await late.open;
+    late.send({ t: 'hello', v: 1, playerId: late.id, secret: late.secret, name: 'Late', avatar: 0, code });
+    await late.until(c => c.msgs.some(m => m.t === 'rejected'));
+    late.ws.close();
+    await second.until(c => c.msgs.some(m => m.t === 'closed'));
+    second.ws.close(); rejoined.ws.close();
 
     // Solo online (the website's solo)
     const solo = client('Solo'); await solo.open;

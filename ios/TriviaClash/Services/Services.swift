@@ -152,7 +152,7 @@ final class LocalStore {
 
     func eraseAll() {
         for key in ["tc.profile", "tc.preferences", "tc.stats", "tc.seen", "tc.soloSettings", "tc.partySettings",
-                    "tc.profileAt", "tc.syncToken", "tc.syncPlayer"] {
+                    "tc.profileAt", "tc.syncToken", "tc.syncPlayer", "tc.onlineSecret"] {
             defaults.removeObject(forKey: key)
         }
     }

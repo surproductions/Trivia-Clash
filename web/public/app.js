@@ -37,6 +37,12 @@ const ordinal = n => {
 };
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'w' + Math.random().toString(36).slice(2) + Date.now().toString(36));
 const randomSecret = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+/** One seat secret per browser, so rejoining a room after a reload or a crash always works. */
+function seatSecret() {
+  let s = load('tc.secret', null);
+  if (typeof s !== 'string' || s.length < 16) { s = randomSecret(); save('tc.secret', s); }
+  return s;
+}
 
 // ---------- Icons (24×24, filled) ----------
 
@@ -284,7 +290,7 @@ class Session {
     this.create = create || null;
     this.code = code || null;
     this.playerId = profile.id;
-    this.secret = (resume && resume.secret) || randomSecret();
+    this.secret = seatSecret();
     this.view = null;
     this.pending = null;
     this.offset = 0;
@@ -307,6 +313,7 @@ class Session {
     this.ws = ws;
     ws.onopen = () => {
       if (ws !== this.ws) return;
+      this.welcomed = false;
       this.attempt = 0;
       this.send({
         t: 'hello', v: 1, playerId: this.playerId, secret: this.secret, name: profile.name, avatar: profile.avatar,
@@ -322,7 +329,7 @@ class Session {
       this.conn = this.everConnected ? 'reconnecting' : 'connecting';
       this.retryUntil ||= Date.now() + 60_000;
       this.attempt++;
-      setTimeout(() => { if (!this.closed && this.conn !== 'lost') this.connect(); }, Math.min(500 * this.attempt, 3000));
+      setTimeout(() => { if (!this.closed && this.conn !== 'lost' && this.ws === ws) this.connect(); }, Math.min(500 * this.attempt, 3000));
       gameChanged();
     };
   }
@@ -354,6 +361,7 @@ class Session {
     const t = nowMs();
     switch (m.t) {
       case 'welcome':
+        this.welcomed = true;
         this.code = m.code;
         this.create = null;
         this.conn = 'connected';
@@ -373,7 +381,8 @@ class Session {
       case 'ping': this.send({ t: 'pong', sentAt: m.sentAt }); return;
       case 'notice': toast(m.message); return;
       case 'rejected':
-        if (!this.view) this.lose(m.reason); else toast(m.reason);
+        // Refused on joining (the room is gone, full, …): nothing to wait for.
+        if (!this.welcomed) this.lose(m.reason); else toast(m.reason);
         return;
       case 'closed': this.lose(m.reason); return;
       default: return;
@@ -423,6 +432,17 @@ class Session {
     this.send({ t: 'submit', round: round.no, choice, elapsedMs: Math.round(Math.max(0, nowMs() - this.revealedAt(round))) });
     SOUND.submit();
     buzz(15);
+  }
+
+  /** Back to the tab: timers were slowed while it was hidden, so retry at once with a fresh deadline. */
+  wake() {
+    if (this.closed || this.conn === 'lost' || this.conn === 'connected') return;
+    this.retryUntil = Date.now() + 45_000;
+    this.attempt = 0;
+    const old = this.ws;
+    this.ws = null;
+    try { old && old.close(); } catch { /* closed */ }
+    this.connect();
   }
 
   leave() {
@@ -683,7 +703,7 @@ function setup() {
           h('button', { class: 'link', onclick: () => { st.categories = []; drawCats(); refresh(); } }, 'All on'))),
       grid),
     section('Difficulty', seg([['mixed', 'Mixed'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], st.difficulty, v => { st.difficulty = v; drawCats(); refresh(); }, 'Difficulty')),
-    section('Questions', seg(lengths.map(n => [n, solo && n === 30 ? '30 · Extended' : String(n)]), st.questionCount, v => { st.questionCount = v; refresh(); }, 'Questions')),
+    section('Questions', seg(lengths.map(n => [n, String(n)]), st.questionCount, v => { st.questionCount = v; refresh(); }, 'Questions')),
     !solo && route.partyMode === 'teams' && section('Teams', seg([[2, '2 teams'], [3, '3 teams'], [4, '4 teams']], st.teamCount, v => { st.teamCount = v; }, 'Teams')),
     h('div', { class: 'card' }, toggle('Double-points finale', 'The last question is worth twice as much.', st.finalDouble, v => { st.finalDouble = v; })),
     warn,
@@ -802,7 +822,7 @@ function settings() {
       h('button', { class: 'btn secondary danger', onclick: async () => {
         if (!await confirmSheet('Delete all data in this browser?', 'This removes your name, badge, settings, stats and question history here, and stops syncing. It can’t be undone.', 'Delete everything')) return;
         if (sync) await api('DELETE', '/api/sync/device').catch(() => {});
-        ['tc.profile', 'tc.stats', 'tc.sync', 'tc.seen', 'tc.settings', 'tc.recorded', 'tc.prefs'].forEach(k => localStorage.removeItem(k));
+        ['tc.profile', 'tc.stats', 'tc.sync', 'tc.seen', 'tc.settings', 'tc.recorded', 'tc.prefs', 'tc.secret'].forEach(k => localStorage.removeItem(k));
         location.href = '/';
       } }, 'Delete all my data'))),
     h('p', { class: 'muted tiny center', style: { textAlign: 'center' } }, `Trivia Clasher for the web${meta ? ` · ${fmt(meta.questions)} questions` : ''}`));
@@ -1033,9 +1053,13 @@ function question(v) {
   const r = v.round;
   const solo = v.room.mode === 'solo';
   const active = v.members.filter(m => !m.left).length;
-  const ring = h('div', { class: 'ring', role: 'timer', 'aria-label': 'Time remaining', 'data-ring': '' },
-    h('svg', { viewBox: '0 0 84 84', html: '<circle class="track" cx="42" cy="42" r="38" fill="none" stroke-width="8"/><circle class="bar" cx="42" cy="42" r="38" fill="none" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/>' }),
-    h('span', { class: 'n num' }, '10'));
+  // Drawn with the time already left, so a redraw mid-question never jumps back to 10.
+  const left = game.remaining(r.closesAt);
+  const sec = Math.ceil(left / 1000);
+  const pct = Math.min(100, left / 100);
+  const ring = h('div', { class: `ring${sec <= 3 ? ' bad' : sec <= 5 ? ' warn' : ''}`, role: 'timer', 'aria-label': 'Time remaining', 'data-ring': '' },
+    h('svg', { viewBox: '0 0 84 84', html: `<circle class="track" cx="42" cy="42" r="38" fill="none" stroke-width="8"/><circle class="bar" cx="42" cy="42" r="38" fill="none" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - pct}"/>` }),
+    h('span', { class: 'n num' }, String(sec)));
   const answers = r.options.map((o, i) => {
     const state = game.pending == null ? 'idle' : game.pending === i ? 'chosen' : 'dimmed';
     return answerButton(i, o, state, null, game.pending == null ? () => { game.submit(i); render(); } : null);
@@ -1045,7 +1069,7 @@ function question(v) {
     h('div', { class: 'row', style: { gap: '16px' } }, ring,
       h('div', { class: 'stack', style: { flex: 1, gap: '6px' } },
         h('p', { class: 'label' }, r.difficulty),
-        h('div', { class: 'progress', 'data-bar': '' }, h('i', { style: { width: '100%' } })),
+        h('div', { class: `progress${sec <= 3 ? ' bad' : ''}`, 'data-bar': '' }, h('i', { style: { width: `${pct}%` } })),
         h('p', { class: 'muted small' }, solo ? (game.pending == null ? 'Answer before time runs out' : 'Locked in') : `${r.answeredCount} of ${active} locked in`))),
     h('h2', { class: 'prompt' }, r.prompt),
     h('div', { class: 'stack rise' }, answers),
@@ -1177,6 +1201,9 @@ function confetti() {
 
 // Timers: redraw only the parts that count down; re-render when the question is due.
 let lastSecond = -1;
+let lastBeat = '';      // round#second that last pulsed, so a redraw never repeats it
+let revealPlayed = '';  // round whose result sound and count-up already played
+const notedSeen = new Set();
 function tick() {
   if (route.name !== 'game' || !game || !game.view) return;
   const v = game.view;
@@ -1186,9 +1213,11 @@ function tick() {
     if (revealed && !renderedKey.endsWith('true')) { SOUND.start(); render(); return; }
     if (!revealed) return;
     // Remember which questions this browser has seen, to avoid repeats.
-    if (r.qid) {
-      const seen = seenList();
-      if (!seen.includes(r.qid)) { seen.push(r.qid); save('tc.seen', seen.slice(-2000)); }
+    if (r.qid && !notedSeen.has(r.qid)) {
+      notedSeen.add(r.qid);
+      const seen = seenList().filter(id => id !== r.qid);
+      seen.push(r.qid);
+      save('tc.seen', seen.slice(-2000));
     }
     const left = game.remaining(r.closesAt);
     const sec = Math.ceil(left / 1000);
@@ -1201,7 +1230,11 @@ function tick() {
       if (n.textContent !== String(sec)) {
         n.textContent = String(sec);
         ring.setAttribute('aria-valuetext', `${sec} seconds`);
-        if (sec <= 3 && sec > 0 && game.pending == null) { n.classList.remove('beat'); void n.offsetWidth; n.classList.add('beat'); SOUND.tick(); buzz(10); }
+        const beatKey = `${v.room.id}#${v.room.matchNo}#${r.no}#${sec}`;
+        if (sec <= 3 && sec > 0 && game.pending == null && lastBeat !== beatKey) {
+          lastBeat = beatKey;
+          n.classList.remove('beat'); void n.offsetWidth; n.classList.add('beat'); SOUND.tick(); buzz(10);
+        }
       }
     }
     const bar = document.querySelector('[data-bar]');
@@ -1218,8 +1251,14 @@ function tick() {
     const el = document.querySelector('[data-next]');
     if (el) el.textContent = `${el.dataset.next} ${Math.ceil(game.remaining(v.room.phaseEndsAt) / 1000)}s`;
     const roll = document.querySelector('[data-roll]');
-    if (roll && !roll.dataset.done) {
+    const playKey = `${v.room.id}#${v.room.matchNo}#${r ? r.no : 0}`;
+    if (roll && !roll.dataset.done && revealPlayed === playKey) {
+      // Redrawn (someone else's update): show the final number without replaying.
       roll.dataset.done = '1';
+      roll.textContent = `+${fmt(Number(roll.dataset.roll))}`;
+    } else if (roll && !roll.dataset.done) {
+      roll.dataset.done = '1';
+      revealPlayed = playKey;
       const target = Number(roll.dataset.roll);
       const t0 = performance.now();
       const step = t => {
@@ -1246,10 +1285,15 @@ else if (startCode.length === 5) route = { name: 'join', code: startCode };
 
 // Back in a game after a reload (same tab, within 2 hours).
 const resume = JSON.parse(sessionStorage.getItem('tc.game') || 'null');
-if (profile && resume && Date.now() - resume.at < 2 * 3600_000 && route.name === 'home') {
+if (profile && resume && Date.now() - resume.at < 2 * 3600_000 &&
+    (route.name === 'home' || (route.name === 'join' && route.code === resume.code))) {
   game = new Session({ code: resume.code, resume });
   route = { name: 'game' };
 }
 render();
 syncPull();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncPull(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  syncPull();
+  if (game) game.wake();
+});

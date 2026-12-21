@@ -121,6 +121,13 @@ function hello(ws, msg, ip, state) {
     return send(ws, { t: 'rejected', reason: e instanceof EngineError ? message(e.code) : 'Couldn’t join that game.' });
   }
   room.secrets.set(pid, hash);
+  // The newest connection takes the seat (a reconnect, or the game opened in another window).
+  for (const [other, id] of room.conns) {
+    if (id !== pid || other === ws) continue;
+    room.conns.delete(other);
+    send(other, { t: 'closed', reason: 'You opened this game somewhere else.' });
+    try { other.close(1000); } catch { /* already closed */ }
+  }
   room.conns.set(ws, pid);
   room.emptySince = null;
   room.engine.setConnected(pid, true);

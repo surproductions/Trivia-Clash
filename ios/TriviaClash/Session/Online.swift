@@ -60,6 +60,8 @@ final class OnlineSession: GameSession {
     private var everConnected = false
     private var finished = false
     private var attempt = 0
+    /// Whether the server accepted this socket (welcome received).
+    private var welcomed = false
     /// Question ids served in this session, to avoid repeats in later games.
     private(set) var servedQuestionIds: [String] = []
 
@@ -68,9 +70,7 @@ final class OnlineSession: GameSession {
         self.create = create
         self.roomCode = code
         self.seen = seen
-        var bytes = [UInt8](repeating: 0, count: 24)
-        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
-        secret = bytes.map { String(format: "%02x", $0) }.joined()
+        secret = Self.seatSecret()
         super.init(myId: profile.id)
         connection = .connecting
         // Render's free plan sleeps when idle and takes up to a minute to wake.
@@ -80,6 +80,18 @@ final class OnlineSession: GameSession {
         RunLoop.main.add(t, forMode: .common)
         heartbeatTimer = t
         connect()
+    }
+
+    /// One seat secret per phone, so rejoining a room after the app was closed always
+    /// works, while nobody else can take this player's seat.
+    private static func seatSecret() -> String {
+        let key = "tc.onlineSecret"
+        if let s = UserDefaults.standard.string(forKey: key), s.count >= 16 { return s }
+        var bytes = [UInt8](repeating: 0, count: 24)
+        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+        let s = bytes.map { String(format: "%02x", $0) }.joined()
+        UserDefaults.standard.set(s, forKey: key)
+        return s
     }
 
     override var title: String { view?.room.mode.title ?? "Online" }
@@ -95,6 +107,7 @@ final class OnlineSession: GameSession {
         let task = URLSession.shared.webSocketTask(with: url)
         task.maximumMessageSize = 256 * 1024
         self.task = task
+        welcomed = false
         task.resume()
         var hello: [String: Any] = [
             "t": "hello", "v": Self.protocolVersion, "playerId": profile.id, "secret": secret,
@@ -181,6 +194,7 @@ final class OnlineSession: GameSession {
         guard let m = try? JSONDecoder().decode(Incoming.self, from: data) else { return }
         switch m.t {
         case "welcome":
+            welcomed = true
             roomCode = m.code
             create = nil
             everConnected = true
@@ -215,8 +229,9 @@ final class OnlineSession: GameSession {
         case "notice":
             if let text = m.message { notice = text }
         case "rejected":
+            // Refused on joining (the room is gone or full): nothing to wait for.
             let reason = m.reason ?? "That didn't work."
-            if view == nil { lose(reason) } else { notice = reason }
+            if !welcomed { lose(reason) } else { notice = reason }
         case "closed":
             lose(m.reason ?? "This game has ended.")
         default:
@@ -266,10 +281,18 @@ final class OnlineSession: GameSession {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { task?.cancel(with: .normalClosure, reason: nil) }
     }
 
+    /// Back from the background: the socket may have died while the app was asleep,
+    /// so start a fresh connection with a fresh deadline instead of giving up at once.
     override func resume() {
-        guard !finished, connection != .connected else { return }
+        guard !finished else { return }
         if case .lost = connection { return }
-        if task == nil { connect() }
+        reconnectDeadline = Date().addingTimeInterval(45)
+        // A socket that still says "connected" reports its error by itself if it died.
+        guard connection != .connected else { return }
+        attempt = 0
+        task?.cancel(with: .goingAway, reason: nil)
+        task = nil
+        connect()
     }
 
     deinit { heartbeatTimer?.invalidate() }

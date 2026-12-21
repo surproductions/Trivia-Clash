@@ -315,3 +315,6 @@ html[data-theme="dark"] .card { box-shadow: none; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .badges { gap: 8px; }
 }
+
+/* Icons that sit inline in a line of text (e.g. the trophy beside "Personal best") */
+.row > svg:not([class]) { width: 18px; height: 18px; flex: none; }
