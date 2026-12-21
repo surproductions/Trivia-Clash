@@ -32,7 +32,18 @@ jobs:
 
       - name: Toolchain
         run: |
+          echo "Installed Xcodes:"; ls -d /Applications/Xcode*.app || true
+          # Build with the iOS 27 SDK (Xcode 27) when the runner has it: App Store Connect
+          # requires it from April 2027. Prefer a release over a beta; else keep the default.
+          XC=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          [ -z "$XC" ] && XC=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XC" ]; then
+            sudo xcode-select -s "$XC/Contents/Developer"
+          else
+            echo "::warning::Xcode 27 isn't installed on this runner; building with the default Xcode."
+          fi
           xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
           brew install xcodegen >/dev/null
           xcodegen --version
 
