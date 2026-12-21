@@ -62,6 +62,11 @@ final class AppStoreScreenshots: XCTestCase {
             shot("4-results")
             newMatch.tap()
         }
+        // "New match" lands on the solo setup screen: go back home.
+        sleep(1)
+        if button("Back").exists { button("Back").tap() }
+        else if app.navigationBars.buttons.firstMatch.exists { app.navigationBars.buttons.firstMatch.tap() }
+        else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))) }
 
         // Home, now with a record filled in.
         let solo = button("Solo. Play now. Beat your best score. Works offline.")
