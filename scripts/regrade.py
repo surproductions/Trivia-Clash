@@ -3,6 +3,11 @@
 
   python3 scripts/regrade.py list science            numbered list of a category
   python3 scripts/regrade.py apply science e:1,5-9 m:12 h:40 x:77 drop:80
+  python3 scripts/regrade.py edit science < edits.txt
+
+An edit line is `start of prompt|drop` or `start of prompt|field=value|...`,
+where the fields are d (difficulty), p (prompt), a (answer), w1-w3, e
+(explanation) and s (source).
 
 Numbers are the ones `list` prints. Use every change for a category in one
 `apply` call: dropping questions renumbers the rest.
@@ -35,6 +40,23 @@ def main() -> int:
     if cmd == "list":
         for n, r in enumerate(rows, 1):
             print(f"{n}{r[0]} {r[1]} | {r[2]}")
+        return 0
+    if cmd == "edit":
+        fields = {"d": 0, "p": 1, "a": 2, "w1": 3, "w2": 4, "w3": 5, "e": 6, "s": 7}
+        for line in filter(str.strip, sys.stdin.read().splitlines()):
+            start, *parts = line.split("|")
+            hits = [r for r in rows if r[1].startswith(start)]
+            if len(hits) != 1:
+                print(f"   ✗ {len(hits)} matches for {start!r}")
+                continue
+            if parts == ["drop"]:
+                rows.remove(hits[0])
+                continue
+            for part in parts:
+                k, _, v = part.partition("=")
+                hits[0][fields[k]] = "wp:" + v.replace(" ", "_") if k == "s" and not v.startswith("http") else v
+        M.write_bank(path, bank)
+        print(cat, dict(Counter(r[0] for r in rows)), len(rows))
         return 0
     drop, seen = set(), set()
     for change in changes:

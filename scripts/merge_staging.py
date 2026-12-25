@@ -18,6 +18,7 @@ prompt, or a correct option much longer than the wrong ones.
 """
 import importlib.util
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -26,6 +27,10 @@ ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("q", ROOT / "scripts" / "questions.py")
 Q = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(Q)
+
+
+# Question words that say nothing about the subject.
+FILLER = set("how many country city term word name used does come make mean many first also only one two three".split())
 
 
 def write_bank(path: Path, data: dict) -> None:
@@ -63,13 +68,15 @@ def main() -> int:
                 continue
             row = parse(line)
             q, errs = Q.check_row(cat, f"{cat}.json#{len(bank['questions']) + 1}", row)
+            if len(row) > 1 and re.search(r"\.\.\. (Which|Who|What|In which|Where|How)\b", row[1]):
+                errs.append("prompt has a false start")
             if q and not errs:
                 if q["id"] in ids:
                     errs.append("duplicate prompt")
                 same = by_answer[Q.norm(q["correct"])]
-                mine = Q.tokens(q["prompt"])
+                mine = Q.tokens(q["prompt"]) - FILLER
                 for other in same:
-                    theirs = Q.tokens(other["prompt"])
+                    theirs = Q.tokens(other["prompt"]) - FILLER
                     shared = mine & theirs
                     if mine and theirs and len(shared) / len(mine | theirs) >= Q.NEAR_DUP_THRESHOLD:
                         errs.append(f"near-duplicate of {other['prompt']!r}")
@@ -79,7 +86,7 @@ def main() -> int:
                 rejected.append((row[1] if len(row) > 1 else line, errs[0]))
                 continue
             wrong = max(len(o) for o in row[3:6])
-            if len(row[2]) > 14 and len(row[2]) > 1.7 * wrong:
+            if len(row[2]) > 24 and len(row[2]) > 2 * wrong:
                 look.append((row[1], f"answer much longer than the others: {row[2]}"))
             ans = Q.tokens(row[2])
             if ans and ans <= Q.tokens(row[1]) and not any(Q.tokens(o) <= Q.tokens(row[1]) for o in row[3:6]):
