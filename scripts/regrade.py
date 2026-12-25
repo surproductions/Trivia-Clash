@@ -62,8 +62,9 @@ def main() -> int:
     for change in changes:
         grade, _, nums = change.partition(":")
         for n in numbers(nums):
-            if n in seen:
-                raise SystemExit(f"question {n} is listed twice")
+            if n in seen:  # the last grade given wins
+                print(f"  question {n} is listed twice; using {grade}")
+                drop.discard(n)
             seen.add(n)
             if grade == "drop":
                 drop.add(n)
