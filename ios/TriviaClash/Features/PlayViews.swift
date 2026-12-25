@@ -267,11 +267,9 @@ struct RevealScreen: View {
                     RollingPoints(target: my.points).font(.numeric(.title)).foregroundStyle(Theme.ink)
                 }
                 if my.correct {
-                    HStack(spacing: 8) {
-                        Chip(text: "Base \(Format.points(my.base))")
-                        Chip(text: "Speed +\(my.speed)", symbol: "bolt.fill")
-                        if my.streakBonus > 0 { Chip(text: "Streak +\(my.streakBonus)", symbol: "flame.fill") }
-                        if (view.round?.multiplier ?? 1) > 1 { Chip(text: "×2") }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { pointChips(my) }
+                        VStack(alignment: .leading, spacing: 8) { pointChips(my) }
                     }
                 }
                 Text(streakLine(me: me, correct: my.correct, responseMs: my.responseMs))
@@ -285,6 +283,13 @@ struct RevealScreen: View {
             }
             .accessibilityElement(children: .combine)
         }
+    }
+
+    @ViewBuilder private func pointChips(_ my: AnswerResult) -> some View {
+        Chip(text: "Base \(Format.points(my.base))")
+        Chip(text: "Speed +\(my.speed)", symbol: "bolt.fill")
+        if my.streakBonus > 0 { Chip(text: "Streak +\(my.streakBonus)", symbol: "flame.fill") }
+        if (view.round?.multiplier ?? 1) > 1 { Chip(text: "×2") }
     }
 
     private func streakLine(me: MemberView?, correct: Bool, responseMs: Int) -> String {

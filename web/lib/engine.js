@@ -10,7 +10,7 @@ const now = () => Math.round(performance.now());
 
 const CATEGORIES = ['general', 'science', 'history', 'geography', 'sports', 'screen', 'music', 'games',
   'tech', 'food', 'arts', 'animals', 'space', 'mythology', 'popculture', 'math'];
-const DIFFICULTY_FILTERS = ['mixed', 'easy', 'medium', 'hard'];
+const DIFFICULTY_FILTERS = ['mixed', 'easy', 'medium', 'hard', 'expert'];
 const SOLO_LENGTHS = [10, 20, 30];
 const PARTY_LENGTHS = [5, 10, 15, 20];
 const MAX_PLAYERS = 12;
@@ -107,7 +107,8 @@ class QuestionBank {
     this.byCategory = {};
     for (const q of this.questions) (this.byCategory[q.c] ||= []).push(q);
   }
-  matches(filter, d) { return filter === 'mixed' || filter === d; }
+  /** Mixed leaves Expert out: those questions are opt-in (DifficultyFilter in the app). */
+  matches(filter, d) { return filter === 'mixed' ? d !== 'expert' : filter === d; }
   count(cat, difficulty = 'mixed') {
     return (this.byCategory[cat] || []).filter(q => this.matches(difficulty, q.d)).length;
   }

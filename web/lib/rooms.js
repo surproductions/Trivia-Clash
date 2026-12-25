@@ -50,12 +50,22 @@ function makeRoom(mode, settings) {
   return room;
 }
 
+/** App versions from before Expert mode can't read that level, so they are told "hard". */
+function viewFor(room, ws, pid, t) {
+  const view = room.engine.view(pid, t);
+  if (!ws.supportsExpert) {
+    if (view.room.difficulty === 'expert') view.room.difficulty = 'hard';
+    if (view.round && view.round.difficulty === 'expert') view.round.difficulty = 'hard';
+  }
+  return view;
+}
+
 function broadcast(room, force = false) {
   const t = now();
   for (const [ws, pid] of room.conns) {
     if (!force && room.sent.get(ws) === room.engine.version) continue;
     room.sent.set(ws, room.engine.version);
-    send(ws, { t: 'state', view: room.engine.view(pid, t) });
+    send(ws, { t: 'state', view: viewFor(room, ws, pid, t) });
   }
 }
 
@@ -93,6 +103,7 @@ function hello(ws, msg, ip, state) {
   if (!/^[\w-]{8,64}$/.test(pid) || secret.length < 16 || secret.length > 128) {
     return send(ws, { t: 'rejected', reason: 'Something went wrong. Try again.' });
   }
+  ws.supportsExpert = Array.isArray(msg.supports) && msg.supports.includes('expert');
   const name = validName(msg.name) ? cleanName(msg.name) : 'Player';
   const avatar = cleanAvatar(msg.avatar);
   const seen = Array.isArray(msg.seen) ? msg.seen.slice(-600).map(String) : [];

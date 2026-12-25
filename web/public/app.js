@@ -316,7 +316,7 @@ class Session {
       this.welcomed = false;
       this.attempt = 0;
       this.send({
-        t: 'hello', v: 1, playerId: this.playerId, secret: this.secret, name: profile.name, avatar: profile.avatar,
+        t: 'hello', v: 1, playerId: this.playerId, secret: this.secret, name: profile.name, avatar: profile.avatar, supports: ['expert'],
         seen: seenList().slice(-300),
         ...(this.code ? { code: this.code } : { create: this.create }),
       });
@@ -657,11 +657,15 @@ function setup() {
   const count = (cat) => meta ? meta.counts[cat][st.difficulty] : null;
   const available = () => meta ? (st.categories.length ? st.categories : CATS.map(c => c[0])).reduce((n, c) => n + count(c), 0) : 999;
   const warn = h('p', { class: 'small', style: { color: 'var(--warn)' } });
+  const diffNote = h('p', { class: 'muted small' });
   const startBtn = h('button', { class: 'btn' }, solo ? 'Start' : 'Open room');
   const refresh = () => {
     const a = available();
     warn.textContent = a < 3 ? 'Not enough questions for this combination.' : a < st.questionCount ? `Only ${a} questions match, so the match will be shorter.` : '';
     startBtn.disabled = a < 3;
+    diffNote.textContent = st.difficulty === 'expert' ? 'Deep-cut questions for people who really know the subject.'
+      : st.difficulty === 'mixed' ? 'Easy, medium and hard together. Expert is only played when you choose it.' : '';
+    diffNote.hidden = !diffNote.textContent;
   };
   const grid = h('div', { class: 'cats' });
   const drawCats = () => {
@@ -702,7 +706,7 @@ function setup() {
           h('button', { class: 'link', onclick: () => { st.categories = CATS.map(c => c[0]).sort(() => Math.random() - 0.5).slice(0, 3); drawCats(); refresh(); } }, 'Surprise me'),
           h('button', { class: 'link', onclick: () => { st.categories = []; drawCats(); refresh(); } }, 'All on'))),
       grid),
-    section('Difficulty', seg([['mixed', 'Mixed'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], st.difficulty, v => { st.difficulty = v; drawCats(); refresh(); }, 'Difficulty')),
+    section('Difficulty', seg([['mixed', 'Mixed'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']], st.difficulty, v => { st.difficulty = v; drawCats(); refresh(); }, 'Difficulty'), diffNote),
     section('Questions', seg(lengths.map(n => [n, String(n)]), st.questionCount, v => { st.questionCount = v; refresh(); }, 'Questions')),
     !solo && route.partyMode === 'teams' && section('Teams', seg([[2, '2 teams'], [3, '3 teams'], [4, '4 teams']], st.teamCount, v => { st.teamCount = v; }, 'Teams')),
     h('div', { class: 'card' }, toggle('Double-points finale', 'The last question is worth twice as much.', st.finalDouble, v => { st.finalDouble = v; })),
@@ -959,8 +963,10 @@ function matchHeader(v) {
       if (ok) { game.leave(); game = null; go('home'); }
     } }, icon('close')),
     r && ['question', 'reveal'].includes(v.room.status) && h('span', { class: 'num' }, `Q${r.no} of ${r.total}`),
-    r && ['question', 'reveal'].includes(v.room.status) && h('span', { class: 'chip' }, icon(r.category), CAT_TITLE[r.category].split(' ')[0]),
-    r && r.multiplier > 1 && h('span', { class: 'chip' }, icon('bolt'), '2×'),
+    // With the points chip there isn't room for one row on a phone, so the chips get their own.
+    r && h('span', { class: `chips${r.multiplier > 1 ? ' own-row' : ''}` },
+      ['question', 'reveal'].includes(v.room.status) && h('span', { class: 'chip' }, icon(r.category), CAT_TITLE[r.category].split(' ')[0]),
+      r.multiplier > 1 && h('span', { class: 'chip' }, icon('bolt'), '2× points')),
     me && h('span', { class: 'num score', 'aria-label': `Your score ${me.score}` }, fmt(me.score)));
 }
 
@@ -1219,7 +1225,7 @@ function tick() {
       notedSeen.add(r.qid);
       const seen = seenList().filter(id => id !== r.qid);
       seen.push(r.qid);
-      save('tc.seen', seen.slice(-2000));
+      save('tc.seen', seen.slice(-5000));
     }
     const left = game.remaining(r.closesAt);
     const sec = Math.ceil(left / 1000);

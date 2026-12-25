@@ -15,7 +15,7 @@ const rooms = require('./lib/rooms');
 const sync = require('./lib/sync');
 const store = require('./lib/store');
 
-const VERSION = '2026-12-21.3';
+const VERSION = '2026-12-25.1';
 const PORT = process.env.PORT || 3000;
 
 const bank = new QuestionBank(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'questions.json'), 'utf8')));
@@ -70,7 +70,7 @@ app.get('/api/version', (req, res) => res.json({ version: VERSION, storage: stor
 const meta = (() => {
   const counts = {};
   for (const c of CATEGORIES) {
-    counts[c] = { mixed: bank.count(c), easy: bank.count(c, 'easy'), medium: bank.count(c, 'medium'), hard: bank.count(c, 'hard') };
+    counts[c] = { mixed: bank.count(c), easy: bank.count(c, 'easy'), medium: bank.count(c, 'medium'), hard: bank.count(c, 'hard'), expert: bank.count(c, 'expert') };
   }
   return { questions: bank.questions.length, verifiedOn: bank.verifiedOn, counts };
 })();

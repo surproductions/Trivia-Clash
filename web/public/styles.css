@@ -196,7 +196,10 @@ html[data-theme="dark"] .card { box-shadow: none; }
 .cat small { font-size: 11px; opacity: .75; }
 
 /* Game */
-.match-head { display: flex; align-items: center; gap: 10px; }
+.match-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* Category and points chips. */
+.match-head .chips { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.match-head .chips.own-row { order: 1; flex-basis: 100%; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--raised); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .chip svg { width: 14px; height: 14px; }
 .score { margin-left: auto; color: var(--accent-ink); font-size: 18px; }

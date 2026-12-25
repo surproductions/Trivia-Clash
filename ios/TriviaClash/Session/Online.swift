@@ -112,6 +112,7 @@ final class OnlineSession: GameSession {
         var hello: [String: Any] = [
             "t": "hello", "v": Self.protocolVersion, "playerId": profile.id, "secret": secret,
             "name": profile.name, "avatar": profile.avatar, "seen": Array(seen.suffix(300)),
+            "supports": ["expert"],
         ]
         if let code = roomCode {
             hello["code"] = code

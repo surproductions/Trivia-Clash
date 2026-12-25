@@ -5,7 +5,7 @@ import UIKit
 // MARK: - Wire protocol
 
 enum WireProtocol {
-    static let version = 2
+    static let version = 3
     static let serviceType = "tclash" // must match NSBonjourServices in Info.plist
 
     static func encode<T: Encodable>(_ value: T) -> Data? { try? JSONEncoder().encode(value) }

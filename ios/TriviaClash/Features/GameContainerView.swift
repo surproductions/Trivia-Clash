@@ -128,25 +128,27 @@ struct MatchHeader: View {
     @State private var confirmLeave = false
 
     var body: some View {
-        HStack(spacing: 10) {
-            Button { confirmLeave = true } label: {
-                Image(systemName: "xmark").font(.headline).frame(width: 40, height: 40)
-                    .background(CardBackground(corner: 20))
+        // One row when everything fits; otherwise the category and points chips move to
+        // a row of their own, so their text is never cut short.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                leaveButton
+                progress
+                chips(category: \.shortTitle)
+                Spacer(minLength: 0)
+                score
             }
-            .buttonStyle(.press)
-            .foregroundStyle(Theme.ink)
-            .accessibilityLabel("Leave game")
-            if let round = view.round {
-                Text("Q\(round.no) of \(round.total)").font(.numeric(.subheadline)).foregroundStyle(Theme.ink)
-                Chip(text: round.category.shortTitle, symbol: round.category.symbol)
-                if round.multiplier > 1 { Chip(text: "2× points", symbol: "bolt.fill") }
-            }
-            Spacer()
-            if let me = view.members.first(where: { $0.id == view.me }) {
-                Text(Format.points(me.score)).font(.numeric(.headline)).foregroundStyle(Theme.voltInk)
-                    .contentTransition(.numericText(value: Double(me.score)))
-                    .animation(.clash, value: me.score)
-                    .accessibilityLabel("Your score \(me.score)")
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    leaveButton
+                    progress
+                    Spacer(minLength: 0)
+                    score
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { chips(category: \.title) }
+                    VStack(alignment: .leading, spacing: 8) { chips(category: \.title) }
+                }
             }
         }
         .confirmationDialog(leaveTitle, isPresented: $confirmLeave, titleVisibility: .visible) {
@@ -155,6 +157,38 @@ struct MatchHeader: View {
             }
         } message: {
             Text(leaveMessage)
+        }
+    }
+
+    private var leaveButton: some View {
+        Button { confirmLeave = true } label: {
+            Image(systemName: "xmark").font(.headline).frame(width: 40, height: 40)
+                .background(CardBackground(corner: 20))
+        }
+        .buttonStyle(.press)
+        .foregroundStyle(Theme.ink)
+        .accessibilityLabel("Leave game")
+    }
+
+    @ViewBuilder private var progress: some View {
+        if let round = view.round {
+            Text("Q\(round.no) of \(round.total)").font(.numeric(.subheadline)).foregroundStyle(Theme.ink).lineLimit(1)
+        }
+    }
+
+    @ViewBuilder private func chips(category name: KeyPath<TriviaCategory, String>) -> some View {
+        if let round = view.round {
+            Chip(text: round.category[keyPath: name], symbol: round.category.symbol)
+            if round.multiplier > 1 { Chip(text: "2× points", symbol: "bolt.fill") }
+        }
+    }
+
+    @ViewBuilder private var score: some View {
+        if let me = view.members.first(where: { $0.id == view.me }) {
+            Text(Format.points(me.score)).font(.numeric(.headline)).foregroundStyle(Theme.voltInk).lineLimit(1)
+                .contentTransition(.numericText(value: Double(me.score)))
+                .animation(.clash, value: me.score)
+                .accessibilityLabel("Your score \(me.score)")
         }
     }
 

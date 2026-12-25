@@ -35,6 +35,12 @@ struct MatchSettingsForm: View {
                 SectionLabel(text: "Difficulty")
                 SegmentedSwitch(selection: $settings.difficulty,
                                 options: DifficultyFilter.allCases.map { (value: $0, label: $0.title) })
+                if settings.difficulty == .mixed || settings.difficulty == .expert {
+                    Text(settings.difficulty == .expert ? "Deep-cut questions for people who really know the subject."
+                         : "Easy, medium and hard together. Expert is only played when you choose it.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.inkMuted)
+                }
             }
 
             VStack(alignment: .leading, spacing: 10) {

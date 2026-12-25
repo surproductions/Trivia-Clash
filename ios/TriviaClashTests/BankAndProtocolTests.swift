@@ -45,6 +45,18 @@ final class QuestionBankTests: XCTestCase {
         XCTAssertThrowsError(try QuestionBank.decode(encrypted: data))
     }
 
+    func testMixedLeavesExpertOutAndExpertIsOptIn() {
+        let bank = QuestionBank(questions: Difficulty.allCases.enumerated().map {
+            Fixtures.question($0.offset, category: .space, difficulty: $0.element)
+        })
+        XCTAssertEqual(bank.count(in: .space), 3)
+        XCTAssertEqual(bank.count(in: .space, difficulty: .expert), 1)
+        let mixed = bank.pick(settings: MatchSettings(questionCount: 5, categories: [.space], difficulty: .mixed), seen: [], count: 5)
+        XCTAssertFalse(mixed.contains { $0.difficulty == .expert })
+        let expert = bank.pick(settings: MatchSettings(questionCount: 5, categories: [.space], difficulty: .expert), seen: [], count: 5)
+        XCTAssertEqual(expert.map(\.difficulty), [.expert])
+    }
+
     func testPickRespectsCategoryAndDifficulty() {
         let bank = Fixtures.bank(160)
         var rng = SplitMix64(seed: 3)

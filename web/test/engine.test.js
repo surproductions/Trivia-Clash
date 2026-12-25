@@ -24,4 +24,12 @@ const s = sanitizeSettings({ questionCount: 999, categories: ['nope', 'space'], 
 assert.ok([5, 10, 15, 20].includes(s.questionCount));
 assert.deepStrictEqual(s.categories, ['space']);
 assert.strictEqual(s.difficulty, 'mixed');
+
+// Mixed leaves Expert out; Expert is opt-in.
+assert.strictEqual(sanitizeSettings({ difficulty: 'expert' }, 'solo').difficulty, 'expert');
+const { QuestionBank } = require('../lib/engine');
+const real = new QuestionBank(require('../data/questions.json'));
+assert.ok(real.count('space', 'expert') >= 60);
+const mixed = real.pick(sanitizeSettings({ questionCount: 30 }, 'solo'), new Set(), 30);
+assert.ok(mixed.every(q => q.d !== 'expert'));
 console.log('engine: ok');

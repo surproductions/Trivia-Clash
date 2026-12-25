@@ -11,7 +11,7 @@
   questions.py check-bundle      verify the committed bundle matches questions/ (used by CI)
 
 Source files use a compact row format:
-  [difficulty(e|m|h), prompt, correct, wrong1, wrong2, wrong3, explanation, source]
+  [difficulty(e|m|h|x), prompt, correct, wrong1, wrong2, wrong3, explanation, source]
 where source is either a URL or "wp:Article_Title" (an English Wikipedia article).
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ CATEGORIES = {
     "arts": "Art and Literature", "animals": "Animals", "space": "Space and Astronomy",
     "mythology": "Mythology", "popculture": "Pop Culture", "math": "Mathematics and Logic",
 }
-DIFFICULTY = {"e": "easy", "m": "medium", "h": "hard"}
+DIFFICULTY = {"e": "easy", "m": "medium", "h": "hard", "x": "expert"}
 VERIFIED_ON = "2026-10-25"
 NEAR_DUP_THRESHOLD = 0.8
 STOPWORDS = set("a an the of in on is was which what who whom whose to for by with and or as at from that this these those "
@@ -69,6 +69,34 @@ def question_id(category: str, prompt: str) -> str:
     return f"{category}-{hashlib.sha1(norm(prompt).encode()).hexdigest()[:10]}"
 
 
+def check_row(category: str, where: str, row: list) -> tuple[dict | None, list[str]]:
+    """One source row as a question, plus everything wrong with it."""
+    if not isinstance(row, list) or len(row) != 8 or not all(isinstance(x, str) for x in row):
+        return None, ["row must be 8 strings"]
+    errors: list[str] = []
+    diff, prompt, correct, w1, w2, w3, explanation, source = (x.strip() for x in row)
+    options = [correct, w1, w2, w3]
+    if diff not in DIFFICULTY:
+        errors.append(f"invalid difficulty {diff!r}")
+    if not 10 <= len(prompt) <= 300:
+        errors.append(f"prompt length {len(prompt)} outside 10–300")
+    if any(not o for o in options):
+        errors.append("empty option")
+    if any(len(o) > 80 for o in options):
+        errors.append("option longer than 80 characters")
+    if len({" ".join(o.casefold().split()) for o in options}) != 4:
+        errors.append(f"duplicate answer options {options}")
+    if len(explanation) < 10:
+        errors.append("missing explanation")
+    if not (source.startswith("wp:") and len(source) > 3 and " " not in source) and not source.startswith("https://"):
+        errors.append("source must be wp:Title or an https URL")
+    return {
+        "id": question_id(category, prompt), "category": category, "difficulty": DIFFICULTY.get(diff, diff),
+        "prompt": prompt, "correct": correct, "options": options, "explanation": explanation,
+        "source": source_url(source), "where": where,
+    }, errors
+
+
 def load() -> tuple[list[dict], list[str]]:
     questions: list[dict] = []
     errors: list[str] = []
@@ -89,30 +117,10 @@ def load() -> tuple[list[dict], list[str]]:
             errors.append(f"{path.name}: file name must match category {category!r}")
         for n, row in enumerate(data.get("questions", []), start=1):
             where = f"{path.name}#{n}"
-            if not isinstance(row, list) or len(row) != 8 or not all(isinstance(x, str) for x in row):
-                errors.append(f"{where}: row must be 8 strings")
-                continue
-            diff, prompt, correct, w1, w2, w3, explanation, source = (x.strip() for x in row)
-            options = [correct, w1, w2, w3]
-            if diff not in DIFFICULTY:
-                errors.append(f"{where}: invalid difficulty {diff!r}")
-            if not 10 <= len(prompt) <= 300:
-                errors.append(f"{where}: prompt length {len(prompt)} outside 10–300")
-            if any(not o for o in options):
-                errors.append(f"{where}: empty option")
-            if any(len(o) > 80 for o in options):
-                errors.append(f"{where}: option longer than 80 characters")
-            if len({" ".join(o.casefold().split()) for o in options}) != 4:
-                errors.append(f"{where}: duplicate answer options {options}")
-            if len(explanation) < 10:
-                errors.append(f"{where}: missing explanation")
-            if not (source.startswith("wp:") and len(source) > 3 and " " not in source) and not source.startswith("https://"):
-                errors.append(f"{where}: source must be wp:Title or an https URL")
-            questions.append({
-                "id": question_id(category, prompt), "category": category, "difficulty": DIFFICULTY.get(diff, diff),
-                "prompt": prompt, "correct": correct, "options": options, "explanation": explanation,
-                "source": source_url(source), "where": where,
-            })
+            question, problems = check_row(category, where, row)
+            errors += [f"{where}: {p}" for p in problems]
+            if question:
+                questions.append(question)
     return questions, errors
 
 
@@ -217,12 +225,12 @@ def stats_md(questions: list[dict]) -> str:
     for q in questions:
         per[q["category"]][q["difficulty"]] += 1
     out = ["# Question bank statistics", "", f"Generated by `scripts/questions.py build`. Total: **{len(questions)}** questions.", "",
-           "| Category | Easy | Medium | Hard | Total |", "|---|---:|---:|---:|---:|"]
+           "| Category | Easy | Medium | Hard | Expert | Total |", "|---|---:|---:|---:|---:|---:|"]
     for cat, label in CATEGORIES.items():
         c = per[cat]
-        out.append(f"| {label} | {c['easy']} | {c['medium']} | {c['hard']} | {sum(c.values())} |")
+        out.append(f"| {label} | {c['easy']} | {c['medium']} | {c['hard']} | {c['expert']} | {sum(c.values())} |")
     t = Counter(q["difficulty"] for q in questions)
-    out.append(f"| **All** | {t['easy']} | {t['medium']} | {t['hard']} | {len(questions)} |")
+    out.append(f"| **All** | {t['easy']} | {t['medium']} | {t['hard']} | {t['expert']} | {len(questions)} |")
     return "\n".join(out) + "\n"
 
 

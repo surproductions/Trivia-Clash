@@ -54,7 +54,7 @@ class ValidatorTests(unittest.TestCase):
 
     def test_invalid_difficulty_and_source_rejected(self):
         bad = list(GOOD)
-        bad[0] = "x"
+        bad[0] = "z"
         bad[7] = "my memory"
         _, errors = self.run_rows([bad])
         self.assertTrue(any("difficulty" in e for e in errors))

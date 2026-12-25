@@ -10,7 +10,7 @@ enum Fixtures {
 
     static func bank(_ count: Int = 40) -> QuestionBank {
         let cats = TriviaCategory.allCases
-        let diffs = Difficulty.allCases
+        let diffs: [Difficulty] = [.easy, .medium, .hard]
         return QuestionBank(questions: (0..<count).map {
             question($0, category: cats[$0 % cats.count], difficulty: diffs[$0 % diffs.count], answer: $0 % 4)
         })

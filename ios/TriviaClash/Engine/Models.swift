@@ -67,23 +67,25 @@ enum TriviaCategory: String, Codable, CaseIterable, Identifiable, Hashable {
 }
 
 enum Difficulty: String, Codable, CaseIterable, Identifiable {
-    case easy, medium, hard
+    case easy, medium, hard, expert
     var id: String { rawValue }
     var title: String { rawValue.capitalized }
 }
 
-/// Difficulty filter chosen in match settings.
+/// Difficulty filter chosen in match settings. Mixed leaves Expert out: those
+/// questions are meant for specialists, so players opt in to them.
 enum DifficultyFilter: String, Codable, CaseIterable, Identifiable {
-    case mixed, easy, medium, hard
+    case mixed, easy, medium, hard, expert
     var id: String { rawValue }
     var title: String { rawValue.capitalized }
 
     func matches(_ d: Difficulty) -> Bool {
         switch self {
-        case .mixed: return true
+        case .mixed: return d != .expert
         case .easy: return d == .easy
         case .medium: return d == .medium
         case .hard: return d == .hard
+        case .expert: return d == .expert
         }
     }
 }
