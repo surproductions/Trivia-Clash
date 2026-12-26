@@ -611,6 +611,14 @@
     ["x", "What is the full first name of Inspector Morse?", "Endeavour", "Ebenezer", "Edwin", "Evelyn", "His father admired Captain Cook.", "wp:Inspector_Morse"],
     ["x", "Which city does Inspector Morse work in?", "Oxford", "Cambridge", "Bath", "York", "Colin Dexter wrote the books.", "wp:Inspector_Morse_(TV_series)"],
     ["x", "Which Danish detective wears famous jumpers in 'The Killing'?", "Sarah Lund", "Saga Norén", "Birgitte Nyborg", "Hanne Holm", "Sofie Gråbøl plays her.", "wp:The_Killing_(Danish_TV_series)"],
-    ["x", "On which structure is a body found at the start of 'The Bridge'?", "Øresund Bridge", "Golden Gate Bridge", "Charles Bridge", "Severn Bridge", "The body lies exactly on the border.", "wp:The_Bridge_(2011_TV_series)"]
+    ["x", "On which structure is a body found at the start of 'The Bridge'?", "Øresund Bridge", "Golden Gate Bridge", "Charles Bridge", "Severn Bridge", "The body lies exactly on the border.", "wp:The_Bridge_(2011_TV_series)"],
+    ["h", "What sound does Wilhelm make in hundreds of films?", "A scream", "A laugh", "A whistle", "A sneeze", "It was recorded for a 1951 film.", "wp:Wilhelm_scream"],
+    ["h", "What is a film's best boy, listed in the credits, an assistant to?", "The chief electrician or grip", "The director", "The lead actor", "The make-up artist", "The chief electrician is called the gaffer.", "wp:Best_boy"],
+    ["h", "What is a 'Foley artist' paid to make?", "Sound effects", "Costumes", "Posters", "Stunts", "Coconut shells make good hooves.", "wp:Foley_(filmmaking)"],
+    ["h", "What do actors say 'break a leg' to wish?", "Good luck", "Good night", "Get well", "Goodbye", "Saying 'good luck' is thought to be unlucky.", "wp:Break_a_leg"],
+    ["x", "What did Hitchcock call an object that drives a plot but doesn't matter in itself?", "MacGuffin", "Red herring", "Cliffhanger", "Deus ex machina", "The Maltese Falcon is one.", "wp:MacGuffin"],
+    ["x", "What number do Pixar animators hide in films, from a classroom door?", "A113", "THX 1138", "42", "B237", "It was at the California Institute of the Arts.", "wp:A113"],
+    ["h", "What is the clapperboard for?", "Matching sound to picture", "Calling lunch", "Scaring birds", "Counting extras", "The clap shows up on both.", "wp:Clapperboard"],
+    ["h", "What colour are most backdrops for computer effects today?", "Green", "White", "Red", "Black", "It is far from skin colour.", "wp:Chroma_key"]
   ]
 }

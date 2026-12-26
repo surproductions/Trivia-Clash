@@ -585,6 +585,25 @@
     ["x", "Which golfer won the unofficial 1930 Grand Slam as an amateur?", "Bobby Jones", "Walter Hagen", "Gene Sarazen", "Francis Ouimet", "He later co-founded the Masters.", "wp:Bobby_Jones_(golfer)"],
     ["x", "Which golfer has the most PGA Tour wins, tied with Tiger Woods on 82?", "Sam Snead", "Ben Hogan", "Arnold Palmer", "Byron Nelson", "His first came in 1936.", "wp:Sam_Snead"],
     ["x", "What is a 'condor' in golf?", "Four under par on a hole", "A lost ball", "Three over par", "A tee shot in water", "Only a handful have ever been recorded.", "wp:Par_(score)"],
-    ["x", "Which Frenchman blew a three-shot lead at the last hole of the 1999 Open?", "Jean van de Velde", "Thomas Levet", "Victor Dubuisson", "Arnaud Massy", "He ended up barefoot in a stream.", "wp:Jean_van_de_Velde_(golfer)"]
+    ["x", "Which Frenchman blew a three-shot lead at the last hole of the 1999 Open?", "Jean van de Velde", "Thomas Levet", "Victor Dubuisson", "Arnaud Massy", "He ended up barefoot in a stream.", "wp:Jean_van_de_Velde_(golfer)"],
+    ["m", "What is a score of zero for a batter in cricket called?", "Duck", "Love", "Bogey", "Nought", "Out first ball is a golden one.", "wp:Duck_(cricket)"],
+    ["h", "How many players are in a netball team on court?", "Seven", "Five", "Six", "Nine", "Their bibs show their positions.", "wp:Netball"],
+    ["m", "What is one under par on a golf hole called?", "Birdie", "Eagle", "Bogey", "Albatross", "A bogey is one over.", "wp:Par_(score)"],
+    ["h", "What is three under par on a golf hole called?", "Albatross", "Eagle", "Birdie", "Condor", "Americans say double eagle.", "wp:Par_(score)"],
+    ["h", "In which sport do you go feet first down an ice track?", "Luge", "Skeleton", "Bobsleigh", "Curling", "Skeleton is head first.", "wp:Luge"],
+    ["m", "In judo, what colour belt is the usual sign of an expert?", "Black", "Red", "Brown", "White", "The very highest grades wear red.", "wp:Black_belt_(martial_arts)"],
+    ["h", "Which martial art's name means 'empty hand'?", "Karate", "Judo", "Aikido", "Taekwondo", "Judo means 'gentle way'.", "wp:Karate"],
+    ["m", "Which country does taekwondo come from?", "South Korea", "Japan", "China", "Thailand", "It is known for high kicks.", "wp:Taekwondo"],
+    ["h", "Which sport does a 'yokozuna' compete in?", "Sumo", "Judo", "Kendo", "Karate", "It is the highest rank.", "wp:Yokozuna"],
+    ["h", "What do sumo wrestlers throw before a bout?", "Salt", "Rice", "Sand", "Water", "It is to make the ring pure.", "wp:Sumo"],
+    ["x", "What is four under par on a golf hole called?", "Condor", "Albatross", "Ostrich", "Eagle", "Only a handful have ever been made.", "wp:Par_(score)"],
+    ["h", "What are the three weapons in fencing?", "Foil, épée and sabre", "Rapier, foil and dagger", "Sabre, lance and foil", "Épée, katana and sabre", "Only the sabre scores with its edge.", "wp:Fencing"],
+    ["x", "What is the last event in the heptathlon?", "800 metres", "Javelin", "High jump", "1,500 metres", "The decathlon ends with 1,500 metres.", "wp:Heptathlon"],
+    ["x", "What is the first event in the decathlon?", "100 metres", "Long jump", "Shot put", "Hurdles", "It lasts two days.", "wp:Decathlon"],
+    ["x", "How many hurdles are in a 110-metre hurdles race?", "10", "Eight", "12", "Nine", "Women run 100 metres with the same number.", "wp:110_metres_hurdles"],
+    ["h", "Which country's bobsleigh team inspired 'Cool Runnings'?", "Jamaica", "Ghana", "Kenya", "Trinidad and Tobago", "They first raced in Calgary.", "wp:Cool_Runnings"],
+    ["h", "Which swimmer from Equatorial Guinea struggled to finish at Sydney 2000?", "Eric Moussambani", "Paula Barila Bolopa", "Eddie Edwards", "Philip Boit", "He had learned to swim eight months before.", "wp:Eric_Moussambani"],
+    ["x", "Which sport was first called 'mintonette'?", "Volleyball", "Badminton", "Netball", "Table tennis", "It was invented in Massachusetts.", "wp:Volleyball"],
+    ["x", "What was used in early ice hockey before rubber pucks, by some accounts?", "Frozen cow dung", "A stone", "A tin lid", "A potato", "Wooden discs were used as well.", "wp:Hockey_puck"]
   ]
 }

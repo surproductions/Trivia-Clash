@@ -588,6 +588,27 @@
     ["h", "Which Ford car was made on a moving assembly line and sold 15 million?", "Model T", "Model A", "Mustang", "Edsel", "It was nicknamed Tin Lizzie.", "wp:Ford_Model_T"],
     ["h", "Which Ford car became a byword for failure in the 1950s?", "Edsel", "Pinto", "Fairlane", "Model A", "It was named after Henry Ford's son.", "wp:Edsel"],
     ["x", "Which car did John DeLorean's company build in Northern Ireland?", "DMC-12", "GT40", "Gullwing 300", "Esprit", "It had stainless steel panels.", "wp:DMC_DeLorean"],
-    ["x", "Which inventor developed the three-point car seat belt at Volvo?", "Nils Bohlin", "Gustaf Dalén", "Alva Myrdal", "Christian Lundström", "Volvo gave the patent away.", "wp:Nils_Bohlin"]
+    ["x", "Which inventor developed the three-point car seat belt at Volvo?", "Nils Bohlin", "Gustaf Dalén", "Alva Myrdal", "Christian Lundström", "Volvo gave the patent away.", "wp:Nils_Bohlin"],
+    ["m", "What do you call unwanted emails?", "Spam", "Ham", "Junk mailers", "Bugs", "It comes from a Monty Python sketch.", "wp:Email_spam"],
+    ["m", "What does 'GPS' help you do?", "Find your way", "Make calls", "Take photos", "Play music", "It uses signals from satellites.", "wp:Global_Positioning_System"],
+    ["m", "What does a 3D printer make?", "Solid objects", "Photographs", "Holograms", "Books", "It builds them layer by layer.", "wp:3D_printing"],
+    ["h", "What is a program that pretends to be useful but harms your computer called?", "Trojan horse", "Worm", "Cookie", "Firewall", "It is named after a Greek trick.", "wp:Trojan_horse_(computing)"],
+    ["m", "What is the test that asks you to click on traffic lights called?", "CAPTCHA", "Firewall", "Cookie", "Turing lock", "It checks that you aren't a robot.", "wp:CAPTCHA"],
+    ["m", "What does a VPN hide?", "Your internet address", "Your keyboard", "Your face", "Your screen size", "It stands for virtual private network.", "wp:Virtual_private_network"],
+    ["m", "Which country does Nokia come from?", "Finland", "Sweden", "Japan", "Norway", "It started as a paper mill.", "wp:Nokia"],
+    ["h", "What was the first thing Nokia made?", "Paper", "Rubber boots", "Phones", "Televisions", "It made boots later.", "wp:Nokia"],
+    ["m", "Which phone maker's keyboard phones were nicknamed 'CrackBerry'?", "BlackBerry", "Palm", "Motorola", "HTC", "It was a Canadian company.", "wp:BlackBerry"],
+    ["m", "What do we call cars that use both petrol and a battery?", "Hybrids", "Diesels", "Turbos", "Automatics", "The Toyota Prius made them popular.", "wp:Hybrid_vehicle"],
+    ["h", "What does 'SIM' stand for in a SIM card?", "Subscriber identity module", "Signal input memory", "Smart internet mobile", "System interface mode", "The first were as big as credit cards.", "wp:SIM_card"],
+    ["x", "What do the first two letters of 'laser' stand for?", "Light amplification", "Long-range activation", "Linear aspect", "Low-angle", "It goes on: by stimulated emission of radiation.", "wp:Laser"],
+    ["x", "What was found stuck in a Harvard computer in 1947?", "A moth", "A mouse", "Chewing gum", "A key", "Engineers taped it into the logbook.", "wp:Software_bug"],
+    ["x", "Which programming language is named after a French mathematician?", "Pascal", "Fortran", "Ada", "C", "Ada is named after Ada Lovelace.", "wp:Pascal_(programming_language)"],
+    ["h", "Who created the Linux kernel?", "Linus Torvalds", "Richard Stallman", "Dennis Ritchie", "Bill Joy", "He was a student in Helsinki.", "wp:Linus_Torvalds"],
+    ["h", "What animal is the Linux mascot, Tux?", "Penguin", "Gnu", "Camel", "Elephant", "Linus was once nipped by one.", "wp:Tux_(mascot)"],
+    ["x", "Who created the C programming language?", "Dennis Ritchie", "Bjarne Stroustrup", "James Gosling", "Guido van Rossum", "He worked at Bell Labs.", "wp:Dennis_Ritchie"],
+    ["x", "Who wrote the first compiler and helped to create COBOL?", "Grace Hopper", "Ada Lovelace", "Jean Bartik", "Margaret Hamilton", "She was a US Navy admiral.", "wp:Grace_Hopper"],
+    ["h", "Which year problem were computers feared to have as 1999 ended?", "Y2K", "Y10K", "2038", "Millennial lag", "Years had been stored as two digits.", "wp:Year_2000_problem"],
+    ["x", "In which year will many 32-bit computers run out of time numbers?", "2038", "2050", "2025", "2100", "It will happen on 19 January.", "wp:Year_2038_problem"],
+    ["x", "How many bits are in a nibble?", "Four", "Two", "Eight", "16", "It is half a byte.", "wp:Nibble"]
   ]
 }
