@@ -29,13 +29,17 @@ def titles() -> dict[str, list[str]]:
 def missing(batch: list[str]) -> set[str]:
     params = {"action": "query", "format": "json", "redirects": 1, "titles": "|".join(batch)}
     req = urllib.request.Request(f"{API}?{urllib.parse.urlencode(params)}", headers=HEADERS)
-    for attempt in range(4):
+    for attempt in range(7):
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 data = json.load(resp)
             break
-        except Exception:
-            time.sleep(2 ** attempt)
+        except Exception as err:
+            # Wikipedia rate-limits shared CI addresses: honour Retry-After, else back off.
+            wait = getattr(err, "headers", None) and err.headers.get("Retry-After") or ""
+            delay = min(int(wait), 120) if wait.isdigit() else min(2 ** (attempt + 1), 60)
+            print(f"  retry {attempt + 1} in {delay}s: {err}", flush=True)
+            time.sleep(delay)
     else:
         raise SystemExit("Wikipedia API unreachable")
     query = data.get("query", {})
@@ -50,6 +54,7 @@ def main() -> int:
     bad: set[str] = set()
     for i in range(0, len(names), 50):
         bad |= missing(names[i:i + 50])
+        time.sleep(0.3)
     print(f"Checked {len(names)} distinct Wikipedia articles referenced by the question bank.")
     if bad:
         print(f"{len(bad)} missing article(s):")
