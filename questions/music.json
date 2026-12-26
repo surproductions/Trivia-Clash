@@ -453,7 +453,6 @@
     ["h", "Which singer won Eurovision for Switzerland in 1988?", "Celine Dion", "Lys Assia", "Paola", "Nana Mouskouri", "She is actually Canadian.", "wp:Ne_partez_pas_sans_moi"],
     ["h", "Which country won Eurovision 2022 with Kalush Orchestra?", "Ukraine", "Sweden", "Italy", "Moldova", "The song was 'Stefania'.", "wp:Eurovision_Song_Contest_2022"],
     ["h", "Who won Eurovision twice as a solo singer for Sweden, in 2012 and 2023?", "Loreen", "Måns Zelmerlöw", "Carola", "Charlotte Perrelli", "'Euphoria' and 'Tattoo' were her songs.", "wp:Loreen"],
-    ["h", "Which composer wrote the 'Hallelujah' chorus?", "Handel", "Bach", "Haydn", "Purcell", "Audiences traditionally stand for it.", "wp:Messiah_(Handel)"],
     ["h", "Which composer wrote the lullaby often called 'Cradle Song', Op. 49?", "Johannes Brahms", "Franz Schubert", "Robert Schumann", "Felix Mendelssohn", "He wrote it for a friend's baby.", "wp:Brahms's_Lullaby"],
     ["h", "Which composer wrote the opera 'La bohème'?", "Giacomo Puccini", "Giuseppe Verdi", "Gaetano Donizetti", "Pietro Mascagni", "The musical Rent is based on it.", "wp:La_bohème"],
     ["h", "Which composer wrote the opera 'Tosca'?", "Giacomo Puccini", "Giuseppe Verdi", "Ruggero Leoncavallo", "Vincenzo Bellini", "The heroine leaps from a castle.", "wp:Tosca"],
@@ -623,6 +622,8 @@
     ["x", "Which Brazilian composer wrote the 'Bachianas Brasileiras'?", "Heitor Villa-Lobos", "Carlos Gomes", "Camargo Guarnieri", "Alberto Ginastera", "They mix Bach with Brazilian folk music.", "wp:Bachianas_Brasileiras"],
     ["x", "Which West African harp-lute has 21 strings?", "Kora", "Balafon", "Ngoni", "Djembe", "Griots play it.", "wp:Kora_(instrument)"],
     ["x", "Which band made the 1991 album 'Screamadelica'?", "Primal Scream", "The Stone Roses", "Happy Mondays", "My Bloody Valentine", "It won the first Mercury Prize.", "wp:Screamadelica"],
-    ["h", "Which US city is the home of the Grand Ole Opry?", "Nashville", "Memphis", "Austin", "Atlanta", "It is a weekly country music show.", "wp:Grand_Ole_Opry"]
+    ["h", "Which US city is the home of the Grand Ole Opry?", "Nashville", "Memphis", "Austin", "Atlanta", "It is a weekly country music show.", "wp:Grand_Ole_Opry"],
+    ["h", "What does the instruction 'pizzicato' ask a string player to do?", "Pluck", "Bow hard", "Mute the strings", "Tap the wood", "'Arco' tells them to use the bow again.", "wp:Pizzicato"],
+    ["h", "Which Aboriginal instrument is made from wood hollowed by termites?", "Didgeridoo", "Bullroarer", "Clapsticks", "Conch", "Players breathe in while still blowing out.", "wp:Didgeridoo"]
   ]
 }

@@ -6,7 +6,7 @@ A fast, original trivia party game for iPhone. Every question has a strict **10-
 |---|---|
 | Platform | iPhone, iOS 17+, SwiftUI |
 | Modes | Solo (offline) · Free-for-all · Team battle, nearby or online |
-| Questions | 4,908 original questions in 16 categories, at least 300 each ([stats](docs/QUESTION_STATS.md)) |
+| Questions | 10,007 original questions in 16 categories (580+ each) at four levels: Easy, Medium, Hard and Expert ([stats](docs/QUESTION_STATS.md)) |
 | Multiplayer | Apple Multipeer Connectivity (Wi-Fi / Bluetooth, encrypted). The host's phone is the referee |
 | Online play | Node server on Render (`web/`): online rooms shared by the app and the website, plus sync of name, badge and stats with a link code ([details](docs/ONLINE.md)) |
 

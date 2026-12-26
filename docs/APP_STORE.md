@@ -20,8 +20,8 @@ Nothing here has been submitted. This is prepared material only.
 > • Free-for-All: host a room and friends join from their own phones with a 5-letter code
 > • Team Battle: split into up to four teams; team scores are averaged so uneven teams stay fair
 >
-> NEARLY 5,000 ORIGINAL QUESTIONS
-> General knowledge, science, history, geography, sports, movies & TV, music, video games, technology, food, art & literature, animals, space, mythology, pop culture, and maths & logic. Pick categories and difficulty, or hit Surprise Me.
+> 10,000 ORIGINAL QUESTIONS
+> General knowledge, science, history, geography, sports, movies & TV, music, video games, technology, food, art & literature, animals, space, mythology, pop culture, and maths & logic. Pick categories and a level from Easy to Expert, or hit Surprise Me.
 >
 > FAIR BY DESIGN
 > • Strict 10-second timer kept by the host's phone
@@ -59,7 +59,7 @@ No ads, analytics or third-party SDKs. Solo and nearby games never reach the ser
 
 ## Age rating guidance
 
-Answer *None* for every content category; questions are general knowledge without violence, sexual content, drugs or gambling. There is no unrestricted web access and no user-generated content beyond display names, which go through a profanity filter and are visible only to people in the same room. The expected rating is **4+**.
+Some questions mention alcohol (cocktails, wine, beer), historical wars and deaths, and casino games such as roulette and poker, all as plain facts. Answer *Infrequent* rather than *None* for alcohol, tobacco or drug references, and read the violence, mature-theme and gambling questions with that in mind. There is no real or simulated gambling and no sexual content. There is no unrestricted web access and no user-generated content beyond display names, which go through a profanity filter and are visible only to people in the same room. App Store Connect works out the rating from the answers; expect it to be higher than 4+.
 
 ## Screenshots plan (6.9" and 6.5" iPhone)
 
@@ -74,7 +74,7 @@ Answer *None* for every content category; questions are general knowledge withou
 
 Paste into App Review Information › Notes:
 
-> This is my only app in review. Beat the Clock Trivia was built from scratch for this listing; it is not based on a template, a purchased codebase or any of my other projects. What makes it different: a strict 10-second answer window timed by the host's phone (a referee engine, so answers can't be looked up or faked), an original bank of about 4,900 questions with an explanation and source for each, nearby multiplayer over Multipeer Connectivity that works with no internet, and online rooms shared by the app and the website.
+> This is my only app in review. Beat the Clock Trivia was built from scratch for this listing; it is not based on a template, a purchased codebase or any of my other projects. What makes it different: a strict 10-second answer window timed by the host's phone (a referee engine, so answers can't be looked up or faked), an original bank of about 10,000 questions with an explanation and source for each, nearby multiplayer over Multipeer Connectivity that works with no internet, and online rooms shared by the app and the website.
 >
 > No login is needed. Solo: tap Solo › Start. Nearby multiplayer needs two devices on the same Wi-Fi: on device A tap Host a game › Open room; on device B tap Join a game and pick the room under "Nearby rooms" or type the 5-letter code, tap "I'm ready", then on A tap Start match. Allow Local Network access when prompted. Online play works the same way using an online room; a second player can also join at https://trivia-clash-bykk.onrender.com with the room code. The free server may take up to a minute to wake on first use.
 

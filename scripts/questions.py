@@ -44,7 +44,7 @@ CATEGORIES = {
     "mythology": "Mythology", "popculture": "Pop Culture", "math": "Mathematics and Logic",
 }
 DIFFICULTY = {"e": "easy", "m": "medium", "h": "hard", "x": "expert"}
-VERIFIED_ON = "2026-10-25"
+VERIFIED_ON = "2026-12-26"
 NEAR_DUP_THRESHOLD = 0.8
 STOPWORDS = set("a an the of in on is was which what who whom whose to for by with and or as at from that this these those "
                 "it its be are were did does do has have had into than then most known name called".split())

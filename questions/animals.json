@@ -291,7 +291,6 @@
     ["m", "What is a baby whale called?", "Calf", "Pup", "Cub", "Fry", "A blue whale's is about seven metres long at birth.", "wp:Whale"],
     ["m", "What is a female lion called?", "Lioness", "Vixen", "Mare", "Doe", "Lionesses do most of the hunting.", "wp:Lion"],
     ["m", "Which animal is the father of a mule?", "Donkey", "Horse", "Zebra", "Pony", "Its mother is a horse.", "wp:Mule"],
-    ["m", "What do we call an animal that hunts others?", "Predator", "Prey", "Scavenger", "Parasite", "The hunted animal is the prey.", "wp:Predation"],
     ["m", "Which African animal has the largest ears of any animal?", "Elephant", "Giraffe", "Hippo", "Fennec fox", "It flaps them to keep cool.", "wp:African_bush_elephant"],
     ["m", "What are an elephant's tusks made of?", "Ivory", "Bone", "Keratin", "Horn", "They are very long teeth.", "wp:Tusk"],
     ["m", "What is a rhino's horn made of?", "Keratin", "Ivory", "Bone", "Stone", "Your fingernails are made of it too.", "wp:Rhinoceros"],
@@ -401,7 +400,6 @@
     ["h", "Which animals did Dian Fossey study in Rwanda?", "Mountain gorillas", "Chimpanzees", "Elephants", "Lions", "The film Gorillas in the Mist is about her.", "wp:Dian_Fossey"],
     ["h", "Which animals did Jane Goodall study in Tanzania?", "Chimpanzees", "Gorillas", "Orangutans", "Baboons", "She saw them making tools.", "wp:Jane_Goodall"],
     ["m", "Which gorilla learned sign language and had a pet kitten?", "Koko", "Harambe", "Digit", "Binti", "The kitten was called All Ball.", "wp:Koko_(gorilla)"],
-    ["h", "What was the first cloned mammal from an adult cell, Dolly?", "Sheep", "Cow", "Pig", "Goat", "She was born in Scotland in 1996.", "wp:Dolly_(sheep)"],
     ["h", "Which loyal dog waited for its owner at a Tokyo station for years?", "Hachikō", "Bobby", "Balto", "Rex", "His statue is a meeting place.", "wp:Hachikō"],
     ["h", "Which loyal terrier guarded a grave in Edinburgh?", "Greyfriars Bobby", "Hachikō", "Balto", "Toto", "He is said to have stayed 14 years.", "wp:Greyfriars_Bobby"],
     ["h", "Which sled dog led the last leg of the 1925 serum run to Nome?", "Balto", "Togo", "Buck", "White Fang", "His statue is in Central Park.", "wp:Balto"],
@@ -597,7 +595,6 @@
     ["x", "What is colony loss, when worker bees vanish, called?", "Colony collapse disorder", "Hive flight syndrome", "Empty comb disease", "Swarm failure", "It alarmed farmers in 2006.", "wp:Colony_collapse_disorder"],
     ["x", "Which mite is the honey bee's worst enemy?", "Varroa", "Demodex", "Scabies", "Red spider", "It spreads viruses from bee to bee.", "wp:Varroa_destructor"],
     ["x", "Which fly spreads sleeping sickness in Africa?", "Tsetse fly", "Sandfly", "Blackfly", "Horsefly", "It gives birth to one big larva at a time.", "wp:Tsetse_fly"],
-    ["x", "Which insect spread the plague by biting rats and people?", "Flea", "Louse", "Tick", "Mosquito", "It can jump over 100 times its length.", "wp:Flea"],
     ["x", "Which worm has over 10,000 species of relatives and was used in medicine to suck blood?", "Leech", "Tapeworm", "Nematode", "Flatworm", "Surgeons still use it on reattached fingers.", "wp:Hirudo_medicinalis"],
     ["x", "Which roundworm was the first animal to have its whole genome read?", "C. elegans", "Hookworm", "Ascaris", "Trichinella", "It is about one millimetre long.", "wp:Caenorhabditis_elegans"],
     ["x", "Which insect was the first animal studied to prove genes sit on chromosomes?", "Fruit fly", "Honey bee", "Silk moth", "Locust", "Thomas Hunt Morgan won a Nobel Prize for it.", "wp:Drosophila_melanogaster"],
@@ -658,6 +655,8 @@
     ["x", "Which long-eared Australian marsupial is a chocolate Easter alternative to the bunny?", "Bilby", "Numbat", "Potoroo", "Quokka", "Money from sales helps to save it.", "wp:Greater_bilby"],
     ["x", "Which water-dwelling mammal lives only in Lake Baikal?", "A seal, the nerpa", "A dolphin", "An otter", "A whale", "It is one of the only freshwater seals.", "wp:Baikal_seal"],
     ["x", "Which seal has an inflatable red balloon in its nose?", "Hooded seal", "Elephant seal", "Harp seal", "Leopard seal", "Its pups are weaned in four days.", "wp:Hooded_seal"],
-    ["x", "What is the largest seal?", "Southern elephant seal", "Leopard seal", "Walrus", "Steller sea lion", "Bulls can weigh four tonnes.", "wp:Southern_elephant_seal"]
+    ["x", "What is the largest seal?", "Southern elephant seal", "Leopard seal", "Walrus", "Steller sea lion", "Bulls can weigh four tonnes.", "wp:Southern_elephant_seal"],
+    ["x", "What is a baby eel called at the clear, tiny stage?", "Glass eel", "Fry", "Parr", "Smolt", "Parr and smolt are young salmon.", "wp:Eel_life_history"],
+    ["x", "What is a baby puffin called?", "Puffling", "Cygnet", "Eyas", "Squab", "Icelandic children throw lost ones towards the sea.", "wp:Puffin"]
   ]
 }

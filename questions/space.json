@@ -234,7 +234,6 @@
     ["x", "Which British astronaut was the first Briton in space, in 1991?", "Helen Sharman", "Tim Peake", "Michael Foale", "Piers Sellers", "She flew to Mir.", "wp:Helen_Sharman"],
     ["m", "Which billionaire flew to the edge of space on his own company's spaceplane in July 2021?", "Richard Branson", "Elon Musk", "Jeff Bezos", "Jared Isaacman", "Bezos flew nine days later.", "wp:Richard_Branson"],
     ["h", "What is the name of the giant ice and rock body that hit Jupiter in 1994?", "Comet Shoemaker–Levy 9", "Halley's Comet", "Hale–Bopp", "Comet Encke", "It broke into fragments before impact.", "wp:Comet_Shoemaker–Levy_9"],
-    ["m", "What do we call the time when day and night are about equal length, in March and September?", "Equinox", "Solstice", "Eclipse", "Perihelion", "Equinox means 'equal night'.", "wp:Equinox"],
     ["e", "What is the longest day of the year called?", "Summer solstice", "Winter solstice", "Equinox", "Midnight sun", "It falls around 21 June in the north.", "wp:Summer_solstice"],
     ["e", "What is it called when the Sun never sets in summer near the poles?", "Midnight sun", "Polar night", "Aurora", "Equinox", "It happens north of the Arctic Circle.", "wp:Midnight_sun"],
     ["h", "Which planet's moon Miranda has cliffs about 20 km high?", "Uranus", "Neptune", "Saturn", "Jupiter", "Verona Rupes may be the tallest cliff in the Solar System.", "wp:Miranda_(moon)"],
@@ -296,7 +295,6 @@
     ["m", "What is a half-lit Moon in the sky called?", "A quarter moon", "A crescent moon", "A new moon", "A gibbous moon", "It is a quarter of the way round its cycle.", "wp:Lunar_phase"],
     ["m", "What word describes the Moon when it is more than half lit?", "Gibbous", "Crescent", "Quarter", "New", "It means 'humped'.", "wp:Lunar_phase"],
     ["m", "What does 'waxing' mean for the Moon?", "Growing fuller", "Getting smaller", "Turning red", "Rising", "Waning is the opposite.", "wp:Lunar_phase"],
-    ["m", "What causes most ocean tides on Earth?", "The Moon's gravity", "The wind", "Earth's heat", "Whales", "The Sun has a smaller effect.", "wp:Tide"],
     ["m", "What did the Moon most likely form from?", "A giant crash with early Earth", "A captured comet", "Volcanic ash", "A dead star", "The other body is called Theia.", "wp:Giant-impact_hypothesis"],
     ["m", "Which gas was found in the Sun before it was found on Earth?", "Helium", "Hydrogen", "Neon", "Argon", "Its name comes from the Greek for Sun.", "wp:Helium"],
     ["m", "What is the study of the origin and future of the universe called?", "Cosmology", "Cosmetology", "Astrology", "Geology", "Astrology is about horoscopes.", "wp:Cosmology"],
@@ -304,7 +302,6 @@
     ["m", "How do astronauts sleep on the space station?", "Strapped in sleeping bags", "In bunk beds with mattresses", "Standing on the floor", "In chairs", "Otherwise they would float about.", "wp:International_Space_Station"],
     ["m", "Which snack is freeze-dried and sold in space museums, though rarely flown?", "Ice cream", "Pizza", "Crisps", "Chocolate", "It was made for an early Apollo mission.", "wp:Freeze-dried_ice_cream"],
     ["m", "Which orange-flavoured powdered drink became famous for being used by astronauts?", "Tang", "Kool-Aid", "Fanta", "Sunny Delight", "John Glenn took it into orbit.", "wp:Tang_(drink_mix)"],
-    ["m", "What was the name of the first dog in orbit?", "Laika", "Belka", "Strelka", "Rex", "Belka and Strelka came back alive in 1960.", "wp:Laika"],
     ["m", "Which spacecraft carried Armstrong and Aldrin down to the Moon?", "Eagle", "Columbia", "Falcon", "Orion", "'The Eagle has landed.'", "wp:Apollo_Lunar_Module_Eagle"],
     ["m", "Which US president promised to land a man on the Moon within the 1960s?", "John F. Kennedy", "Richard Nixon", "Lyndon Johnson", "Dwight Eisenhower", "He did not live to see it.", "wp:We_choose_to_go_to_the_Moon"],
     ["m", "Which film tells the true story of three Black women mathematicians at NASA?", "Hidden Figures", "Apollo 13", "The Right Stuff", "First Man", "Katherine Johnson was one of them.", "wp:Hidden_Figures"],
@@ -316,7 +313,6 @@
     ["m", "Which constellation is the Great Bear?", "Ursa Major", "Ursa Minor", "Canis Major", "Draco", "The Plough is part of it.", "wp:Ursa_Major"],
     ["m", "What does the North Star help people find?", "North", "South", "The Moon", "The time", "It hardly moves in the sky.", "wp:Polaris"],
     ["m", "Which giant planet has a storm bigger than Earth?", "Jupiter", "Saturn", "Neptune", "Mars", "The storm has lasted for centuries.", "wp:Great_Red_Spot"],
-    ["m", "How long is a day on Venus compared with its year?", "Longer", "Shorter", "Exactly the same", "Half as long", "It takes 243 days to spin once.", "wp:Venus"],
     ["h", "Which planet has the longest day?", "Venus", "Mercury", "Jupiter", "Uranus", "It spins once in 243 Earth days.", "wp:Venus"],
     ["h", "Which planet has the biggest swing between day and night temperatures?", "Mercury", "Venus", "Mars", "Saturn", "It has almost no air to hold heat.", "wp:Mercury_(planet)"],
     ["h", "About how long is a year on Mars, in Earth days?", "687", "365", "500", "225", "A year on Venus is 225 days.", "wp:Mars"],
@@ -519,8 +515,6 @@
     ["e", "What makes the Moon shine?", "Sunlight", "Fire", "Electricity", "Lava", "It has no light of its own.", "wp:Moonlight"],
     ["e", "Which way do we look to see stars?", "Up at night", "Under water", "Through a microscope", "Into a mirror", "By day the Sun's light hides them.", "wp:Night_sky"],
     ["e", "What does a rocket need to lift off?", "Fuel", "Wings", "Wheels", "Sails", "Most of its weight is fuel.", "wp:Rocket"],
-    ["e", "What colour does Mars look?", "Red", "Blue", "Green", "White", "Its dust is full of rust.", "wp:Mars"],
-    ["e", "Who said 'That's one small step for man'?", "Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "John Glenn", "He said it on 20 July 1969.", "wp:Neil_Armstrong"],
     ["e", "Which is bigger, the Sun or Earth?", "The Sun", "Earth", "They are the same", "It changes", "About 109 Earths would fit across it.", "wp:Sun"],
     ["m", "What do astronauts float in on the space station?", "Weightlessness", "Water", "Strong wind", "Helium", "They are falling round Earth all the time.", "wp:Weightlessness"],
     ["m", "How do astronauts go to the toilet in space?", "With suction hoses", "In a bucket", "They wait", "Outside", "Urine is turned back into drinking water.", "wp:Space_toilet"],
@@ -626,7 +620,6 @@
     ["h", "What colour are sunsets on Mars?", "Blue", "Red", "Green", "Purple", "Fine dust scatters the light.", "wp:Atmosphere_of_Mars"],
     ["h", "What did robots find Mars has at its poles?", "Ice caps", "Volcanoes", "Rivers", "Forests", "They are frozen water and carbon dioxide.", "wp:Martian_polar_ice_caps"],
     ["m", "How strong is gravity on Mars compared with Earth?", "About 38%", "About 90%", "About 10%", "About 150%", "You could jump almost three times as high.", "wp:Gravity_of_Mars"],
-    ["h", "Who are Jupiter's 'Galilean' moons named after?", "Galileo Galilei", "Johannes Kepler", "Giovanni Cassini", "Simon Marius", "He first wanted to name them after the Medici.", "wp:Galilean_moons"],
     ["h", "What did Galileo have to say in 1633 to avoid worse punishment?", "That Earth doesn't move", "That the Moon is flat", "That stars are holes", "That comets are omens", "He spent the rest of his life under house arrest.", "wp:Galileo_affair"],
     ["h", "In which decade did the Catholic Church formally admit it was wrong about Galileo?", "1990s", "1890s", "1690s", "1950s", "Pope John Paul II did so in 1992.", "wp:Galileo_affair"],
     ["h", "What can you see best along the Moon's 'terminator' line?", "Craters' shadows", "Flags", "Water", "Stars", "The Sun is low there.", "wp:Terminator_(solar)"],
@@ -649,6 +642,7 @@
     ["x", "Who won the 1974 Nobel Prize for pulsars that many say Jocelyn Bell should have shared?", "Antony Hewish", "Fred Hoyle", "Martin Rees", "Bernard Lovell", "He had been her supervisor.", "wp:Antony_Hewish"],
     ["x", "Which British radio telescope tracked Sputnik's rocket in 1957?", "Jodrell Bank", "Goonhilly", "Mullard", "Chilbolton", "It is in Cheshire.", "wp:Jodrell_Bank_Observatory"],
     ["x", "Which planet does Mimas, the moon that looks like the Death Star, orbit?", "Saturn", "Jupiter", "Uranus", "Neptune", "The moon is Mimas.", "wp:Mimas"],
-    ["h", "Which gas giant has the strongest magnetic field of any planet?", "Jupiter", "Saturn", "Neptune", "Uranus", "If you could see it, it would look bigger than our Moon.", "wp:Magnetosphere_of_Jupiter"]
+    ["h", "Which gas giant has the strongest magnetic field of any planet?", "Jupiter", "Saturn", "Neptune", "Uranus", "If you could see it, it would look bigger than our Moon.", "wp:Magnetosphere_of_Jupiter"],
+    ["x", "Which constellation is shaped like a sailing ship's keel?", "Carina", "Vela", "Puppis", "Pyxis", "It was once part of a ship called Argo.", "wp:Carina_(constellation)"]
   ]
 }

@@ -1,6 +1,6 @@
 # Question bank
 
-- **4,908 original questions** across 16 categories (at least 300 per category: about 140 easy, 100 medium and 60 hard). Counts by category and difficulty are in [QUESTION_STATS.md](QUESTION_STATS.md).
+- **10,007 original questions** across 16 categories (at least 580 per category, and at least 60 at every level). Counts by category and difficulty are in [QUESTION_STATS.md](QUESTION_STATS.md).
 - Written for Beat the Clock Trivia. Nothing is copied from commercial trivia sets.
 - Focused on timeless facts. Anything that changes over time (sports records, office holders, box-office rankings) is avoided or phrased as a fixed historical fact.
 
@@ -19,10 +19,27 @@ One file per category, `questions/<category>.json`:
 }
 ```
 
-- `difficulty`: `e` (easy), `m` (medium) or `h` (hard).
+- `difficulty`: `e` (easy), `m` (medium), `h` (hard) or `x` (expert). See [Difficulty](#difficulty).
 - The correct answer is always written first in the source file. The build step shuffles option order deterministically per question, and the app shuffles again per player and round.
 - `source`: `wp:Article_Title` for English Wikipedia, or a full `https://` URL.
 - Category keys: `general, science, history, geography, sports, screen, music, games, tech, food, arts, animals, space, mythology, popculture, math`.
+
+## Difficulty
+
+Each question is graded by how many adults would be expected to get it right in 10 seconds with four choices:
+
+| Level | Expected to get it right |
+|---|---|
+| Easy | Most people |
+| Medium | About half to three quarters |
+| Hard | About a third to a half |
+| Expert | Close to a guess unless you know the subject |
+
+These grades are **judgements against that scale, not measurements**. Every question was re-graded on it in December 2026. The real test is how often players answer each question correctly, which the app doesn't collect yet.
+
+Expert is opt-in: "Mixed" draws from Easy, Medium and Hard only.
+
+`python3 scripts/regrade.py list|apply|edit <category>` lists a category and changes grades or wording in bulk.
 
 ## Workflow
 
@@ -34,6 +51,7 @@ python3 scripts/questions.py build      # checks, then regenerates:
                                         #   ios/TriviaClash/Engine/BundleKey.swift
                                         #   database/seed/questions.sql (online backend upsert)
                                         #   docs/QUESTION_STATS.md
+python3 scripts/find_paraphrases.py     # lists the same fact asked in different words, for a person to judge
 python3 scripts/check_sources.py        # every wp: reference resolves to a real article (needs network)
 ```
 
@@ -42,7 +60,7 @@ Commit the regenerated files. CI (`.github/workflows/questions.yml`) fails if th
 ## What the validator enforces
 
 - Exactly 8 fields per row. The category must be known and match the file name.
-- Difficulty must be `e`, `m` or `h`. Prompts must be 10–300 characters, options at most 80.
+- Difficulty must be `e`, `m`, `h` or `x`. Prompts must be 10–300 characters, options at most 80.
 - Four non-empty options, with no duplicates (case- and whitespace-insensitive).
 - A non-empty explanation, and a source that is `wp:` or `https://`.
 - No duplicate IDs or prompts, and no near-duplicates (same correct answer with ≥ 80% word overlap).

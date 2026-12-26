@@ -612,13 +612,22 @@
     ["x", "Which city does Inspector Morse work in?", "Oxford", "Cambridge", "Bath", "York", "Colin Dexter wrote the books.", "wp:Inspector_Morse_(TV_series)"],
     ["x", "Which Danish detective wears famous jumpers in 'The Killing'?", "Sarah Lund", "Saga Norén", "Birgitte Nyborg", "Hanne Holm", "Sofie Gråbøl plays her.", "wp:The_Killing_(Danish_TV_series)"],
     ["x", "On which structure is a body found at the start of 'The Bridge'?", "Øresund Bridge", "Golden Gate Bridge", "Charles Bridge", "Severn Bridge", "The body lies exactly on the border.", "wp:The_Bridge_(2011_TV_series)"],
-    ["h", "What sound does Wilhelm make in hundreds of films?", "A scream", "A laugh", "A whistle", "A sneeze", "It was recorded for a 1951 film.", "wp:Wilhelm_scream"],
-    ["h", "What is a film's best boy, listed in the credits, an assistant to?", "The chief electrician or grip", "The director", "The lead actor", "The make-up artist", "The chief electrician is called the gaffer.", "wp:Best_boy"],
-    ["h", "What is a 'Foley artist' paid to make?", "Sound effects", "Costumes", "Posters", "Stunts", "Coconut shells make good hooves.", "wp:Foley_(filmmaking)"],
     ["h", "What do actors say 'break a leg' to wish?", "Good luck", "Good night", "Get well", "Goodbye", "Saying 'good luck' is thought to be unlucky.", "wp:Break_a_leg"],
-    ["x", "What did Hitchcock call an object that drives a plot but doesn't matter in itself?", "MacGuffin", "Red herring", "Cliffhanger", "Deus ex machina", "The Maltese Falcon is one.", "wp:MacGuffin"],
-    ["x", "What number do Pixar animators hide in films, from a classroom door?", "A113", "THX 1138", "42", "B237", "It was at the California Institute of the Arts.", "wp:A113"],
     ["h", "What is the clapperboard for?", "Matching sound to picture", "Calling lunch", "Scaring birds", "Counting extras", "The clap shows up on both.", "wp:Clapperboard"],
-    ["h", "What colour are most backdrops for computer effects today?", "Green", "White", "Red", "Black", "It is far from skin colour.", "wp:Chroma_key"]
+    ["h", "What colour are most backdrops for computer effects today?", "Green", "White", "Red", "Black", "It is far from skin colour.", "wp:Chroma_key"],
+    ["x", "What was used for blood in the shower scene of 'Psycho'?", "Chocolate syrup", "Tomato juice", "Red paint", "Beetroot", "The film was in black and white.", "wp:Psycho_(1960_film)"],
+    ["x", "What was used for the sound of the stabbing in 'Psycho'?", "A knife in a melon", "A knife in bread", "A slapped steak", "Torn cloth", "A casaba was chosen after a test of several kinds.", "wp:Psycho_(1960_film)"],
+    ["x", "What was E.T.'s voice actress known for, apart from the film?", "Smoking heavily", "Singing opera", "Being a nun", "Reading news", "Pat Welsh was paid $380.", "wp:E.T._the_Extra-Terrestrial"],
+    ["x", "Which sound became the velociraptors' bark in 'Jurassic Park'?", "Tortoises mating", "Dogs fighting", "Pigs squealing", "Birds hatching", "The sound designer was Gary Rydstrom.", "wp:Jurassic_Park_(film)"],
+    ["x", "What sound is mixed into the T. rex roar in 'Jurassic Park'?", "A baby elephant", "A jet engine", "A bear", "A walrus call only", "A tiger and an alligator are in there as well.", "wp:Jurassic_Park_(film)"],
+    ["x", "How long was Anthony Hopkins on screen in 'The Silence of the Lambs', roughly?", "16 minutes", "45 minutes", "Two minutes", "70 minutes", "He still won Best Actor.", "wp:The_Silence_of_the_Lambs_(film)"],
+    ["x", "Which real animal part was used in a bed scene in 'The Godfather'?", "A horse's head", "A bull's horn", "A pig's heart", "A fish's tail", "It came from a dog-food company.", "wp:The_Godfather"],
+    ["x", "What ran across the stage behind David Niven at the 1974 Oscars?", "A naked man", "A dog", "A black cat", "A protester with a flag", "He joked about the man's 'shortcomings'.", "wp:Robert_Opel"],
+    ["x", "Which 1963 epic nearly ruined 20th Century Fox?", "Cleopatra", "Ben-Hur", "Spartacus", "The Longest Day", "Elizabeth Taylor was paid a record $1 million.", "wp:Cleopatra_(1963_film)"],
+    ["x", "Which 1939 film gave its Tin Man's first actor poisoning from aluminium make-up?", "The Wizard of Oz", "Gone with the Wind", "Stagecoach", "Gunga Din", "Buddy Ebsen was replaced by Jack Haley.", "wp:Buddy_Ebsen"],
+    ["x", "What was the snow in 'The Wizard of Oz' made of?", "Asbestos", "Salt", "Soap flakes", "Cotton", "It was sold as fake snow for homes as well.", "wp:The_Wizard_of_Oz_(1939_film)"],
+    ["x", "Which was the first US TV couple shown sharing a bed, in a 1947 sitcom?", "Mary Kay and Johnny", "Lucy and Ricky", "Fred and Wilma", "Ozzie and Harriet", "They were married in real life.", "wp:Mary_Kay_and_Johnny"],
+    ["x", "Who directed 'Aguirre, the Wrath of God'?", "Werner Herzog", "Wim Wenders", "Rainer Werner Fassbinder", "Volker Schlöndorff", "He filmed it on the Amazon.", "wp:Aguirre,_the_Wrath_of_God"],
+    ["x", "Who directed 'Amour' and 'The White Ribbon'?", "Michael Haneke", "Lars von Trier", "Ulrich Seidl", "Jacques Audiard", "Both won the Palme d'Or.", "wp:Michael_Haneke"]
   ]
 }

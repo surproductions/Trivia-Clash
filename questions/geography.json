@@ -140,7 +140,6 @@
     ["e", "In which country is the Eiffel Tower?", "France", "Belgium", "Italy", "Switzerland", "The Eiffel Tower stands in Paris.", "wp:Eiffel_Tower"],
     ["e", "In which country is Machu Picchu?", "Peru", "Bolivia", "Mexico", "Ecuador", "Machu Picchu is a 15th-century Inca citadel.", "wp:Machu_Picchu"],
     ["e", "In which city is the Brandenburg Gate?", "Berlin", "Munich", "Vienna", "Hamburg", "The gate is Berlin's best-known landmark.", "wp:Brandenburg_Gate"],
-    ["e", "In which city is the Leaning Tower?", "Pisa", "Florence", "Rome", "Venice", "The tower's tilt began during construction.", "wp:Leaning_Tower_of_Pisa"],
     ["e", "In which country is Mount Fuji?", "Japan", "China", "South Korea", "Taiwan", "Fuji is Japan's highest mountain.", "wp:Mount_Fuji"],
     ["m", "Which is the smallest continent by area?", "Australia", "Europe", "Antarctica", "South America", "Australia is the smallest continent.", "wp:Continent"],
     ["e", "Which is the largest continent by area?", "Asia", "Africa", "North America", "Europe", "Asia covers about 30% of Earth's land.", "wp:Asia"],
@@ -244,7 +243,6 @@
     ["e", "Which country is home to the city of Kyoto?", "Japan", "China", "South Korea", "Vietnam", "Kyoto was Japan's imperial capital for over 1,000 years.", "wp:Kyoto"],
     ["m", "Which country is home to the city of Lagos?", "Nigeria", "Ghana", "Kenya", "Senegal", "Lagos is Nigeria's largest city.", "wp:Lagos"],
     ["e", "Which country is home to the city of Mecca?", "Saudi Arabia", "Egypt", "Iran", "Jordan", "Mecca is Islam's holiest city.", "wp:Mecca"],
-    ["e", "Which country is home to the city of Buenos Aires?", "Argentina", "Uruguay", "Chile", "Spain", "Buenos Aires is Argentina's capital.", "wp:Buenos_Aires"],
     ["m", "Which country is home to the city of Krakow?", "Poland", "Czech Republic", "Hungary", "Slovakia", "Kraków was Poland's royal capital.", "wp:Kraków"],
     ["e", "What is a frozen river of ice that moves slowly downhill?", "Glacier", "Iceberg", "Delta", "Tundra", "Glaciers carve valleys as they move.", "wp:Glacier"],
     ["m", "Where a river meets the sea and splits into many channels, what landform forms?", "Delta", "Canyon", "Plateau", "Fjord", "Deltas are named after the Greek letter Δ.", "wp:River_delta"],
@@ -288,7 +286,6 @@
     ["h", "Which strait separates New Zealand's North and South Islands?", "Cook Strait", "Bass Strait", "Foveaux Strait", "Torres Strait", "It is named after James Cook.", "wp:Cook_Strait"],
     ["m", "Which is the lowest point on dry land on Earth?", "Shore of the Dead Sea", "Death Valley", "Qattara Depression", "Turpan Depression", "The Dead Sea shore is over 430 m below sea level.", "wp:Dead_Sea"],
     ["m", "Which is the lowest point in North America?", "Badwater Basin, Death Valley", "Salton Sea", "Laguna Salada", "Great Salt Lake", "Badwater is 86 m below sea level.", "wp:Badwater_Basin"],
-    ["m", "Which mountain is the highest in western Europe outside the Caucasus?", "Mont Blanc", "Matterhorn", "Monte Rosa", "Grossglockner", "Mont Blanc stands about 4,806 m.", "wp:Mont_Blanc"],
     ["h", "Which is the highest mountain in the Caucasus and often called Europe's highest?", "Mount Elbrus", "Mont Blanc", "Kazbek", "Mount Ararat", "Elbrus reaches 5,642 m in Russia.", "wp:Mount_Elbrus"],
     ["x", "Which mountain on New Guinea is the highest peak in Oceania?", "Puncak Jaya", "Mount Wilhelm", "Aoraki / Mount Cook", "Mount Kosciuszko", "Puncak Jaya is about 4,884 m in Indonesian Papua.", "wp:Puncak_Jaya"],
     ["h", "Which is mainland Australia's highest mountain?", "Mount Kosciuszko", "Mount Townsend", "Uluru", "Mount Bogong", "Kosciuszko is 2,228 m.", "wp:Mount_Kosciuszko"],
@@ -638,6 +635,7 @@
     ["x", "What is an egg-shaped hill left by a glacier called?", "Drumlin", "Esker", "Tarn", "Arête", "Swarms of them look like a basket of eggs.", "wp:Drumlin"],
     ["x", "What is a bow-shaped lake left behind by a river's old bend?", "Oxbow lake", "Kettle lake", "Tarn", "Lagoon", "In Australia it is called a billabong.", "wp:Oxbow_lake"],
     ["x", "What is a dry riverbed that floods only after rain called in Arabic?", "Wadi", "Souk", "Oasis", "Erg", "An erg is a sea of sand dunes.", "wp:Wadi"],
-    ["x", "What is a crescent-shaped sand dune called?", "Barchan", "Seif", "Erg", "Playa", "Its horns point downwind.", "wp:Barchan"]
+    ["x", "What is a crescent-shaped sand dune called?", "Barchan", "Seif", "Erg", "Playa", "Its horns point downwind.", "wp:Barchan"],
+    ["x", "What is the capital of Djibouti?", "Djibouti City", "Asmara", "Berbera", "Hargeisa", "Most of the country's people live there.", "wp:Djibouti_(city)"]
   ]
 }
