@@ -24,7 +24,10 @@ final class QuestionBankTests: XCTestCase {
     func testEveryCategoryHasEnoughQuestionsForEveryDifficulty() throws {
         let bank = try bundled()
         for cat in TriviaCategory.allCases {
-            XCTAssertGreaterThanOrEqual(bank.count(in: cat), 550, cat.rawValue)
+            // The default (mixed) count leaves Expert out, so count the whole category here.
+            XCTAssertGreaterThanOrEqual(bank.questions.filter { $0.category == cat }.count, 550, cat.rawValue)
+            XCTAssertEqual(bank.count(in: cat) + bank.count(in: cat, difficulty: .expert),
+                           bank.questions.filter { $0.category == cat }.count, "mixed + expert = all, \(cat.rawValue)")
             for d in DifficultyFilter.allCases {
                 XCTAssertGreaterThanOrEqual(bank.count(in: cat, difficulty: d), 60, "\(cat.rawValue) \(d.rawValue)")
             }
